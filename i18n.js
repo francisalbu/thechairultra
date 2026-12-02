@@ -11,7 +11,7 @@
     "Join the waitlist": "Junta-te à waitlist",
     "Coming soon": "Brevemente",
     "Know more": "Saber mais",
-    "10 April 2027": "10 abril 2027",
+    "April 10th 2027": "10 abril 2027",
     "Fall 2027": "Outono 2027",
     "Lisbon": "Lisboa",
 
@@ -77,7 +77,7 @@
     "How do I get into <img>?": "Como entro no <img>?",
     "The top 3 men and the top 3 women in the <span class=\"tm\"><i>.</i>solo</span> category at <img> earn a spot. The other places are awarded by lottery or wildcard.": "Os 3 primeiros homens e as 3 primeiras mulheres da categoria <span class=\"tm\"><i>.</i>solo</span> do <img> ganham um lugar. As restantes vagas são atribuídas por lotaria ou via wildcard.",
     "Where and when will it happen?": "Onde e quando vai acontecer?",
-    "Both races take place in Lisbon. <img> takes place on 10 April 2027 and <img> is planned for Fall 2027. Waitlist members will be able to register before everyone else.": "As duas provas são em Lisboa. O <img> será no dia 10 de abril de 2027 e o <img> no outono de 2027. As pessoas da waitlist vão conseguir fazer a inscrição mais cedo que as outras pessoas.",
+    "Both races take place in Lisbon. <img> takes place on April 10th 2027 and <img> is planned for Fall 2027. Waitlist members will be able to register before everyone else.": "As duas provas são em Lisboa. O <img> será no dia 10 de abril de 2027 e o <img> no outono de 2027. As pessoas da waitlist vão conseguir fazer a inscrição mais cedo que as outras pessoas.",
     "Do I need to be an ultra runner?": "Preciso de ser ultramaratonista?",
     "No. You only need to be able to run 6.7 km in under an hour. How far you go after that depends on how long you refuse to quit.":
       "Não. Só precisas de conseguir correr 6,7 km em menos de uma hora. Até onde vais depois disso depende de quanto tempo te recusas a desistir.",
