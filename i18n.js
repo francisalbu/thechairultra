@@ -11,7 +11,7 @@
     "Join the waitlist": "Junta-te à waitlist",
     "Coming soon": "Brevemente",
     "Know more": "Saber mais",
-    "April 10th 2027": "10 abril 2027",
+    "April 10<span class=\"ord\">th</span> 2027": "10 abril 2027",
     "Fall 2027": "Outono 2027",
     "Lisbon": "Lisboa",
 
