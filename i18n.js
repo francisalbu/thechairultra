@@ -90,7 +90,7 @@
     "How do duos and crews work?": "Como funcionam as duplas e as equipas?",
     "Teams select one member to run each loop. Your team, your strategy. If a member fails to complete the loop before the 1 hour bell, your team is out.": "As equipas escolhem um elemento para correr cada volta. A tua equipa, a tua estratégia. Se um elemento não concluir a volta antes do sino da hora, a tua equipa está fora.",
     "Is there a minimum number of loops?": "Há um número mínimo de voltas?",
-    "Yes, for teams. In duos, each runner must complete at least 6 loops (40.2 km). In crews, each runner must complete at least 4 loops (26.8 km). If a team reaches the 24th hour with a runner who hasn't completed the minimum loops, the team is disqualified.": "Sim, para as equipas. Nas duplas, cada atleta tem de completar pelo menos 6 voltas (40,2 km). Nas equipas, cada atleta tem de completar pelo menos 4 voltas (26,8 km). Se uma equipa chegar à 24.ª hora com um atleta que não tenha cumprido o mínimo de voltas, é desclassificada.",
+    "Yes, for teams. In duos, each runner must complete at least 6 loops (40.2 km). In crews, each runner must complete at least 3 loops (20.1 km). If a team reaches the 24th hour with a runner who hasn't completed the minimum loops, the team is disqualified.": "Sim, para as equipas. Nas duplas, cada atleta tem de completar pelo menos 6 voltas (40,2 km). Nas equipas, cada atleta tem de completar pelo menos 3 voltas (20,1 km). Se uma equipa chegar à 24.ª hora com um atleta que não tenha cumprido o mínimo de voltas, é desclassificada.",
     "How do I sign up?": "Como me inscrevo?",
     "Registration opens soon. Follow <span class=\"hq-tag\">@thechairultra</span> and join the waitlist to be the first to know.": "As inscrições abrem em breve. Segue <span class=\"hq-tag\">@thechairultra</span> e junta-te à waitlist para seres o primeiro a saber.",
     "What happens if more than one runner completes the 24 hours?": "O que acontece se mais do que um atleta completar as 24 horas?",
@@ -153,7 +153,7 @@
     "1 person": "1 pessoa",
     "None": "Nenhuma",
     "per runner · 40.2 km": "por atleta · 40,2 km",
-    "per runner · 26.8 km": "por atleta · 26,8 km",
+    "per runner · 20.1 km": "por atleta · 20,1 km",
     "Last duo standing wins. If it goes past 24 hours, pick who runs the 25th loop to decide the <span class=\"tm\"><i>.</i>duos</span> winner.":
       "Ganha a última dupla em pé. Se passar das 24 horas, escolham quem corre a 25.ª volta para decidir o vencedor <span class=\"tm\"><i>.</i>duos</span>.",
     "Your team is your crew, no external assistance.": "A tua equipa é o teu apoio, sem assistência externa.",
