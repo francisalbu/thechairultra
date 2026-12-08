@@ -733,17 +733,22 @@
     .fp-hero .mod-tags { justify-content: center; gap: clamp(16px, 2.4vw, 32px); }
     .fp-hero .mod-tags span { font-size: clamp(22px, 2.8vw, 38px); }
     .mods-title { font-style: italic; font-weight: 800; font-size: clamp(28px, 4vw, 52px); letter-spacing: -.02em; text-align: center; margin-bottom: clamp(28px, 4vw, 48px); }
-    .mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: clamp(40px, 6vw, 72px); }
-    .mod { background: rgba(241,240,234,.05); border: 1px solid rgba(241,240,234,.12); border-radius: 18px; padding: 26px 22px; }
-    .mod-h { display: flex; align-items: center; gap: 14px; }
-    .mod-h b { font-style: italic; font-weight: 400; color: #ebff00; font-size: clamp(30px, 3vw, 42px); letter-spacing: -.03em; }
-    .mod-h svg { height: 40px; width: auto; }
-    .mod-sub { font-style: italic; font-weight: 700; margin: 12px 0 16px; font-size: 16px; }
-    .mod ul { list-style: none; display: grid; gap: 12px; }
-    .mod li { position: relative; padding-left: 16px; font-size: 15px; line-height: 1.5; color: rgba(241,240,234,.85); }
-    .mod li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: #ebff00; }
+    .mods { display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 1040px; margin: 0 auto clamp(40px, 6vw, 72px); }
+    .mod { display: grid; grid-template-columns: minmax(240px, .8fr) 1.5fr; grid-template-rows: auto auto 1fr; column-gap: clamp(32px, 5vw, 72px); background: rgba(241,240,234,.05); border: 1px solid rgba(241,240,234,.14); border-radius: 22px; padding: clamp(28px, 3.4vw, 44px) clamp(24px, 3.6vw, 48px); }
+    .mod-h { display: flex; align-items: center; gap: 16px; }
+    .mod-h b { font-style: italic; font-weight: 400; color: #ebff00; font-size: clamp(36px, 4vw, 56px); letter-spacing: -.03em; line-height: 1; }
+    .mod-h svg { height: 30px; width: auto; opacity: .9; }
+    .mod-sub { font-style: italic; font-weight: 700; margin: 14px 0 0; font-size: 16px; line-height: 1.35; color: rgba(241,240,234,.9); }
+    .mod-facts { display: flex; gap: clamp(24px, 3vw, 40px); align-self: start; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid rgba(241,240,234,.14); }
+    .mod-facts dt { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: rgba(241,240,234,.5); }
+    .mod-facts dd { margin: 8px 0 0; font-weight: 800; font-size: 20px; line-height: 1.15; color: var(--bone); }
+    .mod-facts dd small { display: block; margin-top: 6px; font-weight: 700; font-size: 16px; line-height: 1.25; color: var(--bone); }
+    .mod ul { grid-column: 2; grid-row: 1 / span 3; align-self: start; list-style: none; }
+    .mod li { padding: 14px 0; border-top: 1px solid rgba(241,240,234,.1); font-size: 15px; line-height: 1.5; color: rgba(241,240,234,.78); }
+    .mod li:first-child { border-top: 0; padding-top: 4px; }
+    .mod li:last-child { padding-bottom: 0; }
     .mod li em { color: #ebff00; }
-    @media (max-width: 860px) { .mods { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .mod { grid-template-columns: 1fr; grid-template-rows: none; } .mod ul { grid-column: 1; grid-row: auto; margin-top: 22px; padding-top: 6px; border-top: 1px solid rgba(241,240,234,.14); } }
     .fp-info .sec-in { max-width: 1000px; }
     .fp-info .fp-text { font-size: clamp(18px, 2vw, 26px); line-height: 1.45; margin-bottom: clamp(28px, 4vw, 44px); }
     .fp-info .meta { margin-bottom: clamp(32px, 4vw, 48px); }
@@ -1100,26 +1105,34 @@
         <div class="mod rv">
           <div class="mod-h"><b class="tm"><i>.</i>solo</b><svg viewBox="0 0 24 28" fill="none" stroke="#f1f0ea" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="7" r="5"/><path d="M3 27v-6a9 9 0 0 1 18 0v6"/></svg></div>
           <p class="mod-sub">It's just you against your personal best.</p>
+          <dl class="mod-facts"><div><dt>Min. loops</dt><dd>—</dd></div><div><dt>Support crew</dt><dd>Up to 2 people</dd></div></dl>
           <ul>
+            <li>Runners must complete a 6.7 km loop every hour, on the hour, until only one runner is standing.</li>
+            <li>If the loop is not completed before the 1 hour bell, you're out.</li>
             <li>Last person standing wins. If it goes past 24 hours, all remaining <span class="tm"><i>.</i>solo</span> runners dispute a 25th loop to decide the <span class="tm"><i>.</i>solo</span> winner.</li>
-            <li>Runners can bring their supporting crew.</li>
           </ul>
         </div>
         <div class="mod rv">
           <div class="mod-h"><b class="tm"><i>.</i>duos</b><svg viewBox="0 0 48 28" fill="none" stroke="#f1f0ea" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="7" r="5"/><path d="M3 27v-6a9 9 0 0 1 18 0v6"/><circle cx="36" cy="7" r="5"/><path d="M27 27v-6a9 9 0 0 1 18 0v6"/></svg></div>
           <p class="mod-sub">Pick your teammate and go beyond together.</p>
+          <dl class="mod-facts"><div><dt>Min. loops</dt><dd>6 <small>per runner · 40.2 km</small></dd></div><div><dt>Support crew</dt><dd>1 person</dd></div></dl>
           <ul>
-            <li>Define a strategy and take turns between loops.</li>
+            <li>Teams must select one member to run each loop.</li>
+            <li>Your team, your strategy.</li>
+            <li>If a member fails to complete the loop before the 1 hour bell, your team is out.</li>
+            <li>If a team reaches the 24th hour with a runner who hasn't completed the minimum loops, the team is disqualified.</li>
             <li>Last duo standing wins. If it goes past 24 hours, pick who runs the 25th loop to decide the <span class="tm"><i>.</i>duos</span> winner.</li>
-            <li>Runners can bring their supporting crew.</li>
           </ul>
         </div>
         <div class="mod rv">
           <div class="mod-h"><b class="tm"><i>.</i>crews</b><svg viewBox="0 0 96 28" fill="none" stroke="#f1f0ea" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="7" r="5"/><path d="M3 27v-6a9 9 0 0 1 18 0v6"/><circle cx="36" cy="7" r="5"/><path d="M27 27v-6a9 9 0 0 1 18 0v6"/><circle cx="60" cy="7" r="5"/><path d="M51 27v-6a9 9 0 0 1 18 0v6"/><circle cx="84" cy="7" r="5"/><path d="M75 27v-6a9 9 0 0 1 18 0v6"/></svg></div>
           <p class="mod-sub">Your team is your crew, no external assistance.</p>
+          <dl class="mod-facts"><div><dt>Min. loops</dt><dd>4 <small>per runner · 26.8 km</small></dd></div><div><dt>Support crew</dt><dd>None</dd></div></dl>
           <ul>
-            <li>Define a strategy and take turns between loops.</li>
-            <li>Every runner must run a minimum number of loops.</li>
+            <li>Teams must select one member to run each loop.</li>
+            <li>Your team, your strategy.</li>
+            <li>If a member fails to complete the loop before the 1 hour bell, your team is out.</li>
+            <li>If a team reaches the 24th hour with a runner who hasn't completed the minimum loops, the team is disqualified.</li>
             <li>Last crew standing wins. If it goes past 24 hours, pick who runs the 25th loop to decide the <span class="tm"><i>.</i>crews</span> winner.</li>
           </ul>
         </div>
