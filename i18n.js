@@ -145,7 +145,6 @@
     "Runners must complete a 6.7 km loop every hour, on the hour, until only one runner is standing.": "Os atletas têm de completar uma volta de 6,7 km de hora a hora, até restar apenas um atleta.",
     "If the loop is not completed before the 1 hour bell, you're out.": "Se a volta não for concluída antes do sino da hora, estás fora.",
     "Teams must select one member to run each loop.": "As equipas têm de escolher um elemento para correr cada volta.",
-    "Your team, your strategy.": "A tua equipa, a tua estratégia.",
     "If a member fails to complete the loop before the 1 hour bell, your team is out.": "Se um elemento não concluir a volta antes do sino da hora, a tua equipa está fora.",
     "If a team reaches the 24th hour with a runner who hasn't completed the minimum loops, the team is disqualified.": "Se uma equipa chegar à 24.ª hora com um atleta que não tenha cumprido o mínimo de voltas, é desclassificada.",
     "Min. loops": "Mín. voltas",
