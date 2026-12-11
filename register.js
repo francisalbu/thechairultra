@@ -36,8 +36,13 @@ const S = {
     overview: "Purchase overview", total: "Total",
     toPay: "Proceed to payment", change: "Change tickets",
     payT: "Payment", ticket: "Ticket", buyer: "Buyer", athletes: "Athletes",
-    payNote: "<b>Your details are saved.</b> Online payment isn't connected yet — this is where it will happen. Your place stays reserved until the timer runs out.",
+    payNote: "<b>Preview mode.</b> Nothing is saved and the payment form doesn't load here.",
     edit: "Edit details",
+    payLoad: "Loading secure payment…", retry: "Try again", e_pay: "We couldn't load the payment. Please try again.",
+    confT: "Confirming your payment…", confP: "This usually takes a few seconds. Please don't close this page.",
+    doneT: "You're in.", doneP: "Your registration is confirmed. We've sent the confirmation to {email}.", doneP2: "Your registration is confirmed. We've sent you a confirmation email.",
+    slowT: "Payment received", slowP: "We're still confirming your registration. You'll get an email as soon as it's done.",
+    refT: "Sold out while you were paying", refP: "The last place was taken before your payment went through. You've been refunded in full.",
     expT: "Time's up", expP: "Your reservation expired and the place was released. You can start again.", restart: "Start again",
     closedT: "Registrations aren't open yet", closedP: "Follow @thechairultra to know when they open.",
     e_required: "Please fill in the highlighted fields.", e_consent: "Please confirm the three statements to continue.", e_perso: "Add every athlete to continue.",
@@ -69,8 +74,13 @@ const S = {
     overview: "Resumo da compra", total: "Total",
     toPay: "Avançar para pagamento", change: "Mudar bilhetes",
     payT: "Pagamento", ticket: "Bilhete", buyer: "Comprador", athletes: "Atletas",
-    payNote: "<b>Os teus dados estão guardados.</b> O pagamento online ainda não está ligado — é aqui que vai acontecer. O teu lugar fica reservado até o tempo acabar.",
+    payNote: "<b>Modo de pré-visualização.</b> Nada é guardado e o formulário de pagamento não é carregado aqui.",
     edit: "Editar dados",
+    payLoad: "A carregar o pagamento seguro…", retry: "Tentar outra vez", e_pay: "Não foi possível carregar o pagamento. Tenta outra vez.",
+    confT: "A confirmar o pagamento…", confP: "Costuma demorar uns segundos. Não feches esta página.",
+    doneT: "Estás dentro.", doneP: "A tua inscrição está confirmada. Enviámos a confirmação para {email}.", doneP2: "A tua inscrição está confirmada. Enviámos-te um email de confirmação.",
+    slowT: "Pagamento recebido", slowP: "Ainda estamos a confirmar a tua inscrição. Recebes um email assim que estiver feito.",
+    refT: "Esgotou enquanto pagavas", refP: "A última vaga foi ocupada antes de o teu pagamento ser concluído. Foste reembolsado na totalidade.",
     expT: "O tempo acabou", expP: "A tua reserva expirou e o lugar foi libertado. Podes começar de novo.", restart: "Começar de novo",
     closedT: "As inscrições ainda não abriram", closedP: "Segue @thechairultra para saberes quando abrem.",
     e_required: "Preenche os campos assinalados.", e_consent: "Confirma as três declarações para continuar.", e_perso: "Adiciona todos os atletas para continuar.",
@@ -116,6 +126,7 @@ async function makeApi() {
       save: async (token, buyer, athletes) => { window.__lastSave = { buyer, athletes }; return { ok: true }; },
       release: async () => ({ ok: true }),
       get: async () => ({ ok: false }),
+      checkout: async () => ({ ok: false, error: "preview" }),
     };
   }
   const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
@@ -135,6 +146,15 @@ async function makeApi() {
     save: (token, buyer, athletes) => rpc("save_registration_details", { p_token: token, p_buyer: buyer, p_athletes: athletes }),
     release: (token) => rpc("release_ticket", { p_token: token }),
     get: (token) => rpc("get_registration", { p_token: token }),
+    // cria a sessão de pagamento na Stripe (Edge Function create-checkout)
+    checkout: async (token) => {
+      const r = await fetch(SUPABASE_URL + "/functions/v1/create-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+        body: JSON.stringify({ token }),
+      });
+      return r.json();
+    },
   };
 }
 
@@ -187,6 +207,7 @@ function stopTimer() { clearInterval(tick); document.getElementById("timer").hid
 function expire() {
   stopTimer(); saveToken(null); state.token = null; state.step = "expired";
   if (doc.open) doc.close(); if (dlg.open) dlg.close();
+  destroyCheckout(); pay = null;
   render();
 }
 
@@ -245,7 +266,9 @@ function viewPayment() {
     <div><dt>${t("buyer")}</dt><dd>${esc(b.first_name)} ${esc(b.last_name)}<br />${esc(b.email)}<br />+${DIAL[b.phone_cc]} ${esc(b.phone)}</dd></div>
     <div><dt>${t("addrL")}</dt><dd>${esc(b.street)}<br />${esc(b.postal_code)} ${esc(b.city)}<br />${esc(region(b.country))}</dd></div>
     <div><dt>${t("athletes")}</dt><dd>${state.athletes.map((a) => esc(a.first_name) + " " + esc(a.last_name)).join("<br />")}</dd></div></dl>
-    <p class="note">${t("payNote")}</p>
+    ${pay && pay.preview ? `<p class="note">${t("payNote")}</p>`
+      : state.error === "pay" ? `${msg()}<button type="button" class="go" data-act="retry-pay">${t("retry")}</button>`
+      : `<div id="checkout" class="co"><p>${t("payLoad")}</p></div>`}
     <button type="button" class="back" data-act="edit">${t("edit")}</button>`;
 }
 
@@ -266,20 +289,25 @@ function render() {
   document.getElementById("when").textContent = t("when");
   document.getElementById("timer-l").textContent = t("remaining");
   document.querySelectorAll("#lang button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.lang === lang));
-  const order = { select: 0, details: 1, payment: 2 }[state.step];
+  const order = { select: 0, details: 1, payment: 2, confirming: 2, done: 2, slow: 2, refunded: 2 }[state.step];
   document.getElementById("steps").innerHTML = ["s1", "s2", "s3"].map((k, i) => `<span class="${i === order ? "on" : ""}">${t(k)}</span>`).join("");
   root.innerHTML = {
     loading: () => `<p class="sub">${t("loading")}</p>`,
     select: viewSelect, details: viewDetails, payment: viewPayment,
     expired: () => simple("expT", "expP", "restart", "restart"),
+    confirming: () => simple("confT", "confP"),
+    done: () => `<h1>${t("doneT")}</h1><p class="sub">${state.buyer.email ? t("doneP", { email: esc(state.buyer.email) }) : t("doneP2")}</p>`,
+    slow: () => simple("slowT", "slowP"),
+    refunded: () => simple("refT", "refP", "restart", "restart"),
     closed: () => simple("closedT", "closedP"),
     failed: () => simple("e_generic", null, "restart", "restart"),
   }[state.step]();
   tsBox.hidden = !TS_KEY || state.step !== "select";
-  const showSide = (state.step === "details" || state.step === "payment") && !!type();
+  const showSide = ["details", "payment", "confirming", "done", "slow"].includes(state.step) && !!type();
   side.hidden = !showSide;
   document.getElementById("wrap").classList.toggle("two", showSide);
   if (showSide) side.innerHTML = viewSide();
+  if (state.step === "payment" && pay && pay.client_secret) queueMount();
 }
 
 // ---------- Dados do comprador ----------
@@ -437,6 +465,62 @@ doc.addEventListener("click", (e) => {
   else if (e.target.closest("[data-close]")) doc.close();
 });
 
+// ---------- Pagamento (Stripe Checkout embutido) ----------
+let stripeJs, checkout = null, pay = null, mountQ = Promise.resolve();
+function loadStripe() {
+  return (stripeJs ??= new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://js.stripe.com/v3/";
+    s.onload = () => res(window.Stripe);
+    s.onerror = () => { stripeJs = null; s.remove(); rej(new Error("stripe.js")); };
+    document.head.appendChild(s);
+  }));
+}
+function destroyCheckout() { if (checkout) { try { checkout.destroy(); } catch {} checkout = null; } }
+
+// pede a sessão de pagamento; o formulário é montado pelo render()
+async function startPayment() {
+  destroyCheckout(); pay = null; state.error = null;
+  try {
+    const res = await api.checkout(state.token);
+    if (state.step !== "payment") return;
+    if (res && res.error === "preview") { pay = { preview: true }; return render(); }
+    if (res && res.error === "expired") return expire();
+    if (res && res.error === "already_paid") return finish();
+    if (res && res.error === "processing") return confirmPayment();
+    if (!res || !res.ok) throw new Error((res && res.error) || "checkout");
+    pay = res; render();
+  } catch (e) { console.error(e); if (state.step === "payment") { state.error = "pay"; render(); } }
+}
+
+// só pode existir um formulário da Stripe de cada vez: as montagens fazem fila
+function queueMount() {
+  mountQ = mountQ.then(async () => {
+    if (state.step !== "payment" || !pay || !pay.client_secret || !document.getElementById("checkout")) return;
+    const Stripe = await loadStripe();
+    destroyCheckout();
+    const co = await Stripe(pay.publishable_key).initEmbeddedCheckout({ clientSecret: pay.client_secret, onComplete: () => confirmPayment() });
+    const box = document.getElementById("checkout");
+    if (state.step !== "payment" || !box) { co.destroy(); return; }
+    checkout = co; box.replaceChildren(); co.mount("#checkout");
+  }).catch((e) => { console.error(e); if (state.step === "payment") { pay = null; state.error = "pay"; render(); } });
+}
+
+// a inscrição só fica paga quando a Stripe avisa o servidor: espera por essa confirmação
+async function confirmPayment() {
+  stopTimer(); destroyCheckout(); pay = null; state.error = null; state.step = "confirming"; render(); scrollTo(0, 0);
+  for (let i = 0; i < 40; i++) {
+    try {
+      const r = await api.get(state.token);
+      if (r && r.ok && r.status === "paid") return finish();
+      if (r && r.ok && r.status === "refunded") { saveToken(null); state.step = "refunded"; return render(); }
+    } catch (e) { console.error(e); }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  state.step = "slow"; render();
+}
+function finish() { stopTimer(); destroyCheckout(); pay = null; saveToken(null); state.step = "done"; render(); scrollTo(0, 0); }
+
 // ---------- Ações ----------
 async function loadTypes() {
   state.types = (await api.types()) || [];
@@ -476,7 +560,8 @@ async function submitDetails() {
     else if (res && res.error === "expired") { state.busy = false; return expire(); }
     else state.error = ["duplicate_email", "gender_mismatch"].includes(res && res.error) ? res.error : "generic";
   } catch (e) { console.error(e); state.error = "generic"; }
-  state.busy = false; render(); if (state.step === "payment") scrollTo(0, 0);
+  state.busy = false; render();
+  if (state.step === "payment") { scrollTo(0, 0); startPayment(); }
 }
 
 async function backToSelect() {
@@ -497,7 +582,8 @@ root.addEventListener("click", (e) => {
   else if (act === "reserve") reserve();
   else if (act === "perso") openPerso(Number(v));
   else if (act === "change" || act === "restart") { state.code = null; state.division = null; backToSelect(); }
-  else if (act === "edit") { state.step = "details"; state.error = null; render(); }
+  else if (act === "edit") { destroyCheckout(); pay = null; state.step = "details"; state.error = null; render(); }
+  else if (act === "retry-pay") { state.error = null; render(); startPayment(); }
 });
 root.addEventListener("change", (e) => {
   const s = e.target;
@@ -517,10 +603,18 @@ document.getElementById("lang").addEventListener("click", (e) => {
   render();
   try {
     api = await makeApi();
-    if (!(await loadTypes())) return render();
-    loadTurnstile();
     let token = null; try { token = sessionStorage.getItem(TOKEN_KEY); } catch {}
     const res = token ? await api.get(token) : null;
+    const open = await loadTypes();
+    // voltou do pagamento (ou recarregou a página depois de pagar)
+    if (res && res.ok && (res.status === "paid" || (res.status === "hold" && qs.has("paid")))) {
+      state.code = res.ticket_type; state.token = token; state.price = res.price_cents;
+      state.division = res.women === 0 ? "men" : res.men === 0 ? "women" : "mixed";
+      if (qs.has("paid")) history.replaceState(null, "", location.pathname);
+      return res.status === "paid" ? finish() : confirmPayment();
+    }
+    if (!open) return render();
+    loadTurnstile();
     if (res && res.ok && res.status === "hold" && state.types.some((x) => x.code === res.ticket_type)) {
       state.code = res.ticket_type; state.token = token; state.price = res.price_cents; state.expiresAt = new Date(res.expires_at).getTime();
       state.division = res.women === 0 ? "men" : res.men === 0 ? "women" : "mixed"; state.women = res.women || 1;

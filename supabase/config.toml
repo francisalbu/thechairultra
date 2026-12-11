@@ -407,3 +407,9 @@ verify_jwt = false
 
 [functions.reserve-ticket]
 verify_jwt = false
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.checkout-webhook]
+verify_jwt = false

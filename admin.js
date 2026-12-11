@@ -6,8 +6,8 @@
 const SUPABASE_URL = "https://exxqaluncgpzbopeikdh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vxKOlEHNuY4ergTKLGWHwg_ZbgTzltC";
 const NAMES = { solo: ".solo", duo: ".duos", crew4: ".crews" };
-const STATUS = { paid: "Paga", hold: "Em reserva", expired: "Expirada", cancelled: "Cancelada" };
-const TABS = [["all", "Todas"], ["paid", "Pagas"], ["hold", "Em reserva"], ["expired", "Expiradas"], ["cancelled", "Canceladas"]];
+const STATUS = { paid: "Paga", hold: "Em reserva", expired: "Expirada", cancelled: "Cancelada", refunded: "Reembolsada" };
+const TABS = [["all", "Todas"], ["paid", "Pagas"], ["hold", "Em reserva"], ["expired", "Expiradas"], ["cancelled", "Canceladas"], ["refunded", "Reembolsadas"]];
 
 const qs = new URLSearchParams(location.search);
 const PREVIEW = ["localhost", "127.0.0.1"].includes(location.hostname) && qs.has("preview");
@@ -143,14 +143,16 @@ function paintRows() {
   $("#rows").innerHTML = list.length ? list.map((r) => {
     const open = state.open.has(r.id);
     const row = `<tr class="r" data-act="row" data-v="${esc(r.id)}"><td>${when(r.created_at)}</td><td>${esc(name(r.ticket_type))}<small>${division(r)}</small></td>
-      <td><span class="st st-${esc(r.status)}">${STATUS[r.status] || esc(r.status)}</span></td>
+      <td><span class="st st-${esc(r.status)}">${STATUS[r.status] || esc(r.status)}</span>${r.livemode === false ? "<small>Pagamento de teste</small>" : ""}</td>
       <td>${r.email ? `${esc(full(r))}<small>${esc(r.email)}</small>` : "<small>Sem dados</small>"}</td>
       <td>${r.athletes.length ? r.athletes.map((a) => esc(full(a))).join("<br />") : "<small>—</small>"}</td><td class="num">${money(r.price_cents)}</td></tr>`;
     if (!open) return row;
     const aths = r.athletes.map((a) => `<div class="at"><p>${a.position}. ${esc(full(a))} · ${a.gender === "female" ? "F" : "M"}<small>${esc(a.email)}</small></p>${a.signed ? `<button type="button" class="btn" data-act="sig" data-v="${esc(a.id)}" data-n="${esc(full(a))}">Ver assinatura</button>` : "<small>Sem assinatura</small>"}</div>`).join("");
     return row + `<tr class="d"><td colspan="6"><div class="dg">
       <div><h4>Comprador</h4><p>${r.email ? `${esc(full(r))}<br />${esc(r.email)}<br />${esc(r.phone)}<br />${esc(r.street)}<br />${esc(r.postal_code)} ${esc(r.city)} · ${esc(r.country)}` : "Sem dados preenchidos."}</p>
-        ${r.status === "hold" ? `<p style="margin-top:8px;color:var(--mute)">Reserva até ${when(r.expires_at)}</p>` : ""}</div>
+        ${r.status === "hold" ? `<p style="margin-top:8px;color:var(--mute)">Reserva até ${when(r.expires_at)}</p>` : ""}
+        ${r.paid_at ? `<p style="margin-top:8px;color:var(--mute)">Paga em ${when(r.paid_at)}${r.payment_method ? " · " + esc(r.payment_method) : ""}${(r.receipt_url || "").startsWith("https://") ? ` · <a href="${esc(r.receipt_url)}" target="_blank" rel="noopener" style="color:inherit">recibo</a>` : ""}</p>` : ""}
+        ${r.refunded_at ? `<p style="margin-top:8px;color:var(--mute)">Reembolsada em ${when(r.refunded_at)}</p>` : ""}</div>
       <div><h4>Atletas</h4>${aths || "<p>Sem atletas preenchidos.</p>"}</div></div></td></tr>`;
   }).join("") : `<tr><td colspan="6" class="empty">Sem inscrições para mostrar.</td></tr>`;
   $("#foot").textContent = `${list.length} de ${state.data.registrations.length} · atualizado às ${state.loadedAt.toLocaleTimeString("pt-PT")}${state.data.registrations.length >= 3000 ? " · a mostrar só as 3000 mais recentes" : ""}`;

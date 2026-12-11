@@ -1,0 +1,102 @@
+// Supabase Edge Function — cria a sessão de pagamento (Stripe Checkout embutido) de uma inscrição.
+// Só aceita reservas ainda válidas e com os dados preenchidos (checkout_begin). O valor cobrado é o
+// que ficou guardado na reserva; o IVA (taxa incluída no preço) aparece discriminado no checkout.
+//
+// Deploy:  supabase functions deploy create-checkout --no-verify-jwt
+// Secrets: REG_STRIPE_SECRET_KEY, REG_STRIPE_PUBLISHABLE_KEY, REG_PRICE_SOLO, REG_PRICE_DUO, REG_PRICE_CREW4, REG_TAX_RATE
+//          (para passar de teste a produção, basta trocar estes segredos e o REG_STRIPE_WEBHOOK_SECRET)
+
+import Stripe from "https://esm.sh/stripe@16?target=denonext";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const stripe = new Stripe(Deno.env.get("REG_STRIPE_SECRET_KEY")!, { apiVersion: "2024-06-20" });
+const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+const PUBLISHABLE_KEY = Deno.env.get("REG_STRIPE_PUBLISHABLE_KEY");
+const TAX_RATE = Deno.env.get("REG_TAX_RATE");
+const PRICES: Record<string, string | undefined> = {
+  solo: Deno.env.get("REG_PRICE_SOLO"),
+  duo: Deno.env.get("REG_PRICE_DUO"),
+  crew4: Deno.env.get("REG_PRICE_CREW4"),
+};
+
+// Para onde a Stripe devolve a pessoa quando o método de pagamento obriga a sair da página.
+const SITE = "https://www.thechairultra.com";
+const ORIGINS = [/^https:\/\/(www\.)?thechairultra\.com$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/, /^https:\/\/thechairultra[a-z0-9-]*\.vercel\.app$/];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ ok: false, error: "method" }, 405);
+
+  const b = await req.json().catch(() => null);
+  if (!b || typeof b.token !== "string" || !UUID.test(b.token)) return json({ ok: false, error: "invalid" }, 400);
+
+  const { data: reg, error } = await supabase.rpc("checkout_begin", { p_token: b.token });
+  if (error) {
+    console.error("checkout_begin", error);
+    return json({ ok: false, error: "server" }, 500);
+  }
+  if (!reg?.ok) return json(reg ?? { ok: false, error: "server" });
+
+  const priceId = PRICES[reg.ticket_type];
+  if (!priceId || !PUBLISHABLE_KEY) {
+    console.error("missing Stripe configuration for", reg.ticket_type);
+    return json({ ok: false, error: "config" }, 500);
+  }
+
+  try {
+    // Só pode haver uma sessão paga por inscrição: fecha a anterior antes de abrir outra.
+    if (reg.stripe_session_id) {
+      const old = await stripe.checkout.sessions.retrieve(reg.stripe_session_id).catch(() => null);
+      if (old?.status === "complete") return json({ ok: false, error: "processing" });
+      if (old?.status === "open") await stripe.checkout.sessions.expire(old.id).catch(() => {});
+    }
+
+    // Usa o preço do Stripe se coincidir com o valor da reserva; se o preço foi mudado no dashboard,
+    // cobra o valor da reserva no mesmo produto.
+    const price = await stripe.prices.retrieve(priceId);
+    const tax_rates = TAX_RATE ? [TAX_RATE] : undefined;
+    const item: Stripe.Checkout.SessionCreateParams.LineItem =
+      price.unit_amount === reg.price_cents && price.currency === "eur"
+        ? { price: priceId, quantity: 1, tax_rates }
+        : {
+          price_data: { currency: "eur", unit_amount: reg.price_cents, product: typeof price.product === "string" ? price.product : price.product.id },
+          quantity: 1,
+          tax_rates,
+        };
+
+    const origin = req.headers.get("origin") ?? "";
+    const base = ORIGINS.some((r) => r.test(origin)) ? origin : SITE;
+
+    const session = await stripe.checkout.sessions.create({
+      ui_mode: "embedded",
+      mode: "payment",
+      line_items: [item],
+      customer_email: reg.email,
+      client_reference_id: reg.id,
+      metadata: { registration_id: reg.id, ticket_type: reg.ticket_type },
+      payment_intent_data: { metadata: { registration_id: reg.id, ticket_type: reg.ticket_type } },
+      locale: reg.lang === "pt" ? "pt" : "en",
+      redirect_on_completion: "if_required",
+      return_url: `${base}/register.html?paid={CHECKOUT_SESSION_ID}`,
+      expires_at: Math.floor(Date.now() / 1000) + 31 * 60, // mínimo que a Stripe aceita; o lugar é gerido pela nossa reserva
+    });
+
+    const { error: upErr } = await supabase.from("registrations").update({ stripe_session_id: session.id }).eq("id", reg.id);
+    if (upErr) console.error("store session id", upErr);
+
+    return json({ ok: true, client_secret: session.client_secret, publishable_key: PUBLISHABLE_KEY });
+  } catch (e) {
+    console.error("stripe", e);
+    return json({ ok: false, error: "stripe" }, 502);
+  }
+});
