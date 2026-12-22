@@ -43,7 +43,7 @@ const COPY = {
     pending: "to complete", teamNote: "Your teammates got an email with a personal link to fill in their details and accept the waiver. Your team is complete once they all do. They have 72 hours: if the team isn't complete by then, the place is released and your payment is refunded.",
     invSubject: "Complete your registration — thechair.24",
     invTitle: "You're on the team.",
-    invText: (cap: string, t: string) => `${cap || "Your team captain"} registered you in a ${t} team for thechair.24, on April 10th 2027, in Lisbon. To complete your entry, fill in your details, add an emergency contact and accept the event waiver. You have 72 hours: after that, the link stops working and the team loses its place.`,
+    invText: (cap: string, t: string, team?: string) => `${cap || "Your team captain"} registered you in the ${t} team${team ? ` “${team}”` : ""} for thechair.24, on April 10th 2027, in Lisbon. To complete your entry, fill in your details, add an emergency contact and accept the event waiver. You have 72 hours: after that, the link stops working and the team loses its place.`,
     invBtn: "Complete my registration",
     invFoot: "This link is personal: don't share it. If you weren't expecting this email, just ignore it or reply to let us know.",
   },
@@ -61,7 +61,7 @@ const COPY = {
     pending: "por completar", teamNote: "Os teus colegas receberam um email com um link pessoal para preencherem os dados e aceitarem o termo de responsabilidade. A equipa fica completa quando todos o fizerem. Têm 72 horas: se a equipa não estiver completa até lá, o lugar é libertado e o pagamento é reembolsado.",
     invSubject: "Completa a tua inscrição — thechair.24",
     invTitle: "Estás na equipa.",
-    invText: (cap: string, t: string) => `${cap || "O capitão da tua equipa"} inscreveu-te numa equipa ${t} do thechair.24, a 10 de abril de 2027, em Lisboa. Para completares a inscrição, preenche os teus dados, indica um contacto de emergência e aceita o termo de responsabilidade. Tens 72 horas: depois disso o link deixa de funcionar e a equipa perde o lugar.`,
+    invText: (cap: string, t: string, team?: string) => `${cap || "O capitão da tua equipa"} inscreveu-te na equipa ${t}${team ? ` “${team}”` : ""} do thechair.24, a 10 de abril de 2027, em Lisboa. Para completares a inscrição, preenche os teus dados, indica um contacto de emergência e aceita o termo de responsabilidade. Tens 72 horas: depois disso o link deixa de funcionar e a equipa perde o lugar.`,
     invBtn: "Completar a minha inscrição",
     invFoot: "Este link é pessoal: não o partilhes. Se não estavas à espera deste email, ignora-o ou responde a avisar.",
   },
@@ -127,7 +127,7 @@ async function sendEmail(regId: string, kind: "confirmed" | "refunded") {
 async function sendInvites(regId: string, site?: string | null) {
   if (!RESEND_KEY) { console.warn("RESEND_API_KEY em falta — convites não enviados"); return; }
   const base = site && ORIGINS.some((r) => r.test(site)) ? site : SITE;
-  const { data: r } = await supabase.from("registrations").select("lang, ticket_type").eq("id", regId).maybeSingle();
+  const { data: r } = await supabase.from("registrations").select("lang, ticket_type, team_name").eq("id", regId).maybeSingle();
   if (!r) return;
   const { data: cap } = await supabase.from("registration_athletes").select("first_name, last_name").eq("registration_id", regId).eq("position", 1).maybeSingle();
   const { data: pend } = await supabase.from("registration_athletes").select("id, email, invite_token")
@@ -137,7 +137,7 @@ async function sendInvites(regId: string, site?: string | null) {
   const captain = [cap?.first_name, cap?.last_name].filter(Boolean).join(" ");
   for (const a of pend ?? []) {
     const link = `${base}/register.html?invite=${a.invite_token}`;
-    const body = c.invText(captain, type);
+    const body = c.invText(captain, type, (r as any).team_name || undefined);
     const html = shell(c.invTitle, `<p style="margin:0 0 28px;font-size:16px;line-height:1.7;color:#c9c8c3">${esc(body)}</p>
     <p style="margin:0"><a href="${esc(link)}" style="display:inline-block;background:#ebff00;color:#000;font-weight:700;font-size:14px;text-decoration:none;padding:16px 26px;border-radius:999px">${c.invBtn} →</a></p>`, c.invFoot);
     const res = await fetch("https://api.resend.com/emails", {

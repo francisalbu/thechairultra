@@ -331,7 +331,7 @@ function viewPayment() {
   return `<h1>${t("payT")}</h1><dl class="sum">
     <div><dt>${t("buyer")}</dt><dd>${esc(b.first_name)} ${esc(b.last_name)}<br />${esc(b.email)}<br />+${DIAL[b.phone_cc]} ${esc(b.phone)}</dd></div>
     <div><dt>${t("addrL")}</dt><dd>${esc(b.street)}<br />${esc(b.postal_code)} ${esc(b.city)}<br />${esc(region(b.country))}</dd></div>
-    <div><dt>${t("athletes")}</dt><dd>${state.athletes.map((a, i) => (i === 0 ? esc(b.first_name) + " " + esc(b.last_name) : `${esc(a.email)}<br /><span style="font-weight:400;color:var(--mute)">${t("pendingMate")}</span>`)).join("<br />")}</dd></div></dl>
+    <div><dt>${t("athletes")}</dt><dd>${esc(b.first_name)} ${esc(b.last_name)}</dd></div></dl>
     ${pay && pay.preview ? `<p class="note">${t("payNote")}</p>`
       : state.error === "pay" ? `${msg()}<button type="button" class="go" data-act="retry-pay">${t("retry")}</button>`
       : `<div id="checkout" class="co"><p>${t("payLoad")}</p></div><button type="button" class="go pay-go" data-act="pay-now">${t("payNow", { amount })}</button><p class="secure">${t("secure")}</p>`}
