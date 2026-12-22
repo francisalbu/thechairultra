@@ -15,13 +15,13 @@ const feeOf = (cents) => cents - Math.round(cents / (1 + FEE_PCT / 100));
 // Documento que cada atleta tem de ler até ao fim e assinar. Muda a versão sempre que o PDF mudar.
 // Termo de responsabilidade: um PDF por idioma; a versão assinada fica guardada com a assinatura
 const DOCS = "https://exxqaluncgpzbopeikdh.supabase.co/storage/v1/object/public/Docs/";
-const WAIVERS = { pt: { url: DOCS + "risco_pt.pdf", version: "risco_pt" }, en: { url: DOCS + "risk_eng.pdf", version: "risk_eng" } };
+const WAIVERS = { pt: { url: DOCS + "risco_pt.pdf", version: "risco_pt" }, en: { url: DOCS + "risk_en.pdf", version: "risk_en" } };
 const waiver = () => WAIVERS[lang] || WAIVERS.en;
 const PDFJS = new URL("vendor/pdfjs/", import.meta.url).href;
 
 const S = {
   en: {
-    when: "April 10th 2027 · Lisbon", s1: "Select tickets", s2: "Details", s3: "Payment", remaining: "Remaining time",
+    when: "April 10th 2027 · Lisbon", s1: "Select tickets", s2: "Details", s2b: "Team", s3: "Payment", teamStep: "Your team", contBtn: "Continue", backD: "Back to your details", remaining: "Remaining time",
     pick: "How are you running?", pickSub: "Choose your category.", repNote: "The person who completes the registration and payment is automatically considered by the organization the team's official representative.", incl: "Includes insurance + race kit", inclTip: "The price includes the sports accident insurance and the athlete's race kit.", one: "1 runner", team: "Team of {n}", perTeam: "per team", perAthlete: "per athlete · VAT incl.", ticketsLine: "{n} tickets", soldout: "Sold out",
     division: "Category", men: "Men", women: "Women", mixed: "Mixed", howMany: "Women in the team: {w} · Men: {m}",
     cont: "Continue", loading: "Loading…",
@@ -70,7 +70,7 @@ const S = {
     p_required: "Please fill in the highlighted fields.", p_terms: "Please confirm the ticket terms.", p_sign: "Please read the document to the end and sign.",
   },
   pt: {
-    when: "10 de abril de 2027 · Lisboa", s1: "Bilhetes", s2: "Dados", s3: "Pagamento", remaining: "Tempo restante",
+    when: "10 de abril de 2027 · Lisboa", s1: "Bilhetes", s2: "Dados", s2b: "Equipa", s3: "Pagamento", teamStep: "A tua equipa", contBtn: "Continuar", backD: "Voltar aos teus dados", remaining: "Tempo restante",
     pick: "Como vais correr?", pickSub: "Escolhe a tua modalidade.", repNote: "O elemento que realiza a inscrição e o pagamento será automaticamente considerado pela organização o representante oficial da equipa.", incl: "Inclui seguro + race kit", inclTip: "O preço inclui o seguro de acidentes desportivos e o race kit do atleta.", one: "1 atleta", team: "Equipa de {n}", perTeam: "por equipa", perAthlete: "por atleta · IVA incl.", ticketsLine: "{n} bilhetes", soldout: "Esgotado",
     division: "Escalão", men: "Masculino", women: "Feminino", mixed: "Misto", howMany: "Mulheres na equipa: {w} · Homens: {m}",
     cont: "Continuar", loading: "A carregar…",
@@ -293,6 +293,12 @@ function viewDetails() {
     : `<div class="tk${EMAIL.test(a.email) ? " ok" : ""}">
       <em class="tk-n">${String(i + 1).padStart(2, "0")}</em>
       <div><b>${t("athlete", { n: i + 1 })}</b><div class="f" style="margin:10px 0 0"><input type="email" name="mate_${i}" placeholder="${t("mateEmail", { n: i + 1 })}" aria-label="${t("mateEmail", { n: i + 1 })}" value="${esc(a.email)}" maxlength="254" autocomplete="off" class="${badc("mate_" + i)}" /></div></div></div>`).join("");
+  if (state.step === "team") return `<form id="f" novalidate><h1>${t("teamStep")}</h1>
+    <h2>${t("teamL")}</h2>${inp("team_name", t("teamPh"), "text", "off", 30)}<p class="hint" style="margin:-6px 0 14px">${t("teamH")}</p>
+    <h2>${t("perso")}</h2><p class="sub">${t("persoSub")}</p><div class="tks">${rows}</div>${tog("mates_ok", "matesOk", "matesOkD")}
+    ${msg()}
+    <button type="submit" class="go"${state.busy ? " disabled" : ""}>${t("toPay")}</button>
+    <button type="button" class="back" data-act="toDetails">${t("backD")}</button></form>`;
   return `<form id="f" novalidate><h1>${t(inv ? "invT" : "yours")}</h1>${inv ? `<p class="sub">${t("invP", { captain: esc(inv.captain), type: NAMES[state.code] || esc(state.code) })}</p>` : (team ? `<p class="sub">${t("repNote")}</p>` : "")}
     <p class="lbl">${t("nameL")}</p>
     <div class="row">${inp("first_name", t("first"), "text", "given-name")}${inp("last_name", t("last"), "text", "family-name")}</div>
@@ -312,11 +318,9 @@ function viewDetails() {
       <input type="tel" name="em_num" placeholder="${t("emPhone")}" aria-label="${t("emPhone")}" value="${esc(b.em_num)}" maxlength="15" inputmode="tel" autocomplete="off" class="${badc("em_phone")}" /></div>
     <h2>${t("waiver")}</h2><div class="docbox ${badc("docbox")}" id="docbox" style="margin-top:14px"></div>
     <label class="tog ${badc("waiver_ok")}"><input type="checkbox" name="waiver_ok"${sign.read ? "" : " disabled"}${sign.read && b.waiver_ok ? " checked" : ""} /><span class="sw"></span><b>${t("waiverOk")}</b><span class="d">${t("waiverOkD")}</span></label>
-    ${tog("privacy", "privacy", "privacyD")}${tog("terms", "terms", "termsD")}${tog("rules", "rules", "rulesD")}
-    ${team ? `<h2>${t("teamL")}</h2>${inp("team_name", t("teamPh"), "text", "off", 30)}<p class="hint" style="margin:-6px 0 14px">${t("teamH")}</p>` : ""}
-    ${team ? `<h2>${t("perso")}</h2><p class="sub">${t("persoSub")}</p><div class="tks">${rows}</div>${tog("mates_ok", "matesOk", "matesOkD")}` : ""}
+    ${tog("rules", "rules", "rulesD")}${tog("privacy", "privacy", "privacyD")}${tog("terms", "terms", "termsD")}
     ${msg()}
-    <button type="submit" class="go"${state.busy ? " disabled" : ""}>${t(inv ? "invSubmit" : "toPay")}</button>
+    <button type="submit" class="go"${state.busy ? " disabled" : ""}>${t(inv ? "invSubmit" : team ? "contBtn" : "toPay")}</button>
     ${inv ? "" : `<button type="button" class="back" data-act="change">${t("change")}</button>`}</form>`;
 }
 
@@ -356,11 +360,13 @@ function render() {
   document.getElementById("when").textContent = t("when");
   document.getElementById("timer-l").textContent = t("remaining");
   document.querySelectorAll("#lang button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.lang === lang));
-  const order = { select: 0, details: 1, payment: 2, confirming: 2, done: 2, slow: 2, refunded: 2 }[state.step];
-  document.getElementById("steps").innerHTML = ["s1", "s2", "s3"].map((k, i) => `<span class="${i === order ? "on" : ""}">${t(k)}</span>`).join("");
+  const isTeam = !inv && !!type() && type().team_size > 1;
+  let order = { select: 0, details: 1, team: 2, payment: 2, confirming: 2, done: 2, slow: 2, refunded: 2 }[state.step];
+  if (isTeam && state.step !== "team" && order === 2) order = 3;
+  document.getElementById("steps").innerHTML = (isTeam ? ["s1", "s2", "s2b", "s3"] : ["s1", "s2", "s3"]).map((k, i) => `<span class="${i === order ? "on" : ""}">${t(k)}</span>`).join("");
   root.innerHTML = {
     loading: () => `<p class="sub">${t("loading")}</p>`,
-    select: viewSelect, details: viewDetails, payment: viewPayment,
+    select: viewSelect, details: viewDetails, team: viewDetails, payment: viewPayment,
     expired: () => simple("expT", "expP", "restart", "restart"),
     confirming: () => simple("confT", "confP"),
     done: () => `<h1>${t("doneT")}</h1><p class="sub">${state.buyer.email ? t("doneP", { email: esc(state.buyer.email) }) : t("doneP2")}</p>${type() && type().team_size > 1 ? `<p class="sub" style="font-size:18px;line-height:1.6;color:#fff">${t(type().team_size === 2 ? "doneDuo" : "doneTeam")}</p>` : ""}`,
@@ -374,7 +380,7 @@ function render() {
     failed: () => simple("e_generic", null, "restart", "restart"),
   }[state.step]();
   tsBox.hidden = !TS_KEY || state.step !== "select";
-  const showSide = (["details", "payment", "confirming", "done", "slow"].includes(state.step) || (state.step === "select" && !!type())) && !!type();
+  const showSide = (["details", "team", "payment", "confirming", "done", "slow"].includes(state.step) || (state.step === "select" && !!type())) && !!type();
   side.hidden = !showSide;
   document.getElementById("wrap").classList.toggle("two", showSide);
   if (showSide) side.innerHTML = viewSide();
@@ -394,11 +400,32 @@ function collect() {
   const f = document.getElementById("f");
   if (!f) return;
   const fd = new FormData(f), g = (k) => String(fd.get(k) ?? "").trim();
-  state.buyer = { first_name: g("first_name"), last_name: g("last_name"), email: g("email").toLowerCase(), phone_cc: g("phone_cc"), phone: g("phone"), street: g("street"), postal_code: g("postal_code"), city: g("city"), country: g("country"), gender: g("gender"), team_name: g("team_name"), em_name: g("em_name"), em_cc: g("em_cc"), em_num: g("em_num"), em_phone: DIAL[g("em_cc")] ? "+" + DIAL[g("em_cc")] + " " + g("em_num") : g("em_num"), nif: g("nif"), privacy: fd.has("privacy"), terms: fd.has("terms"), rules: fd.has("rules"), mates_ok: fd.has("mates_ok"), waiver_ok: fd.has("waiver_ok") };
+  const nb = { first_name: g("first_name"), last_name: g("last_name"), email: g("email").toLowerCase(), phone_cc: g("phone_cc"), phone: g("phone"), street: g("street"), postal_code: g("postal_code"), city: g("city"), country: g("country"), gender: g("gender"), team_name: g("team_name"), em_name: g("em_name"), em_cc: g("em_cc"), em_num: g("em_num"), em_phone: DIAL[g("em_cc")] ? "+" + DIAL[g("em_cc")] + " " + g("em_num") : g("em_num"), nif: g("nif"), privacy: fd.has("privacy"), terms: fd.has("terms"), rules: fd.has("rules"), mates_ok: fd.has("mates_ok"), waiver_ok: fd.has("waiver_ok") };
+  // só actualiza os campos presentes neste passo (os outros mantêm-se)
+  const old = state.buyer || {};
+  state.buyer = {};
+  for (const k of Object.keys(nb)) {
+    const present = k === "em_phone" ? f.elements.namedItem("em_num") : f.elements.namedItem(k);
+    state.buyer[k] = present ? nb[k] : old[k];
+  }
   state.athletes.forEach((a, i) => { if (i > 0) a.email = g("mate_" + i).toLowerCase(); });
 }
 
-function validate() {
+function validateTeam() {
+  const b = state.buyer;
+  if (!inv && type().team_size > 1 && !teamNameOk(b.team_name)) return [["team_name"], "team_name"];
+  const mates = state.athletes.map((a, i) => (i > 0 && !EMAIL.test(a.email) ? "mate_" + i : null)).filter(Boolean);
+  if (mates.length) return [mates, "mates"];
+  const mails = state.athletes.map((a, i) => (i === 0 ? b.email : a.email));
+  const dup = mails.map((x, i) => (i > 0 && mails.indexOf(x) !== i ? "mate_" + i : null)).filter(Boolean);
+  if (dup.length) return [dup, "duplicate_email"];
+  if (!inv && type().team_size > 1 && !b.mates_ok) return [["mates_ok"], "mates_consent"];
+  return null;
+}
+
+// part: "team" (passo da equipa), "details" (só os dados, antes da equipa) ou "all"
+function validate(part = "all") {
+  if (part === "team") return validateTeam() || [[], null];
   const b = state.buyer, bad = [];
   if (!b.first_name) bad.push("first_name");
   if (!b.last_name) bad.push("last_name");
@@ -410,7 +437,7 @@ function validate() {
     if (!b.city) bad.push("city");
   }
   if (pickGender() && !["male", "female"].includes(b.gender)) bad.push("gender");
-  if (!inv && type().team_size > 1 && !teamNameOk(b.team_name)) return [["team_name"], "team_name"];
+  if (part === "all" && !inv && type().team_size > 1 && !teamNameOk(b.team_name)) return [["team_name"], "team_name"];
   if (b.em_name.length < 2) bad.push("em_name");
   if (!DIAL[b.em_cc] || !/^[0-9][0-9 ]{5,14}$/.test(b.em_num)) bad.push("em_phone");
   if (bad.length) return [bad, "required"];
@@ -419,15 +446,9 @@ function validate() {
   if ((myPhone && digits(b.em_phone) === myPhone) || norm(b.em_name) === norm(b.first_name + " " + b.last_name)) return [["em_phone", "em_name"], "emergency_same"];
   if (!sign.read) return [["docbox", "waiver_ok"], "sign"];
   if (!b.waiver_ok) return [["waiver_ok"], "sign"];
-  const mates = state.athletes.map((a, i) => (i > 0 && !EMAIL.test(a.email) ? "mate_" + i : null)).filter(Boolean);
-  if (mates.length) return [mates, "mates"];
-  const mails = state.athletes.map((a, i) => (i === 0 ? b.email : a.email));
-  const dup = mails.map((x, i) => (i > 0 && mails.indexOf(x) !== i ? "mate_" + i : null)).filter(Boolean);
-  if (dup.length) return [dup, "duplicate_email"];
-  // quem inscreve uma equipa confirma que os colegas autorizaram a partilha do email
-  if (!inv && type().team_size > 1 && !b.mates_ok) return [["mates_ok"], "mates_consent"];
-  const noConsent = ["privacy", "terms", "rules"].filter((k) => !b[k]);
+  const noConsent = ["rules", "privacy", "terms"].filter((k) => !b[k]);
   if (noConsent.length) return [noConsent, "consent"];
+  if (part === "all") return validateTeam() || [[], null];
   return [[], null];
 }
 
@@ -681,9 +702,11 @@ async function reserve() {
 
 async function submitDetails() {
   collect();
-  const [bad, err] = validate();
+  const isTeam = type().team_size > 1, onTeam = state.step === "team";
+  const [bad, err] = validate(isTeam ? (onTeam ? "team" : "details") : "all");
   state.bad = bad; state.error = err;
   if (err) { render(); const el = root.querySelector(".bad"); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+  if (isTeam && !onTeam) { state.step = "team"; render(); scrollTo(0, 0); return; }
   state.busy = true; render();
   try {
     const b = state.buyer;
@@ -732,7 +755,8 @@ root.addEventListener("click", (e) => {
   else if (act === "women") { state.women = Math.min(type().team_size - 1, Math.max(1, state.women + Number(v))); render(); }
   else if (act === "reserve") reserve();
   else if (act === "change" || act === "restart") { state.code = null; state.division = null; backToSelect(); }
-  else if (act === "edit") { destroyCheckout(); pay = null; state.step = "details"; state.error = null; render(); }
+  else if (act === "edit") { destroyCheckout(); pay = null; state.step = type().team_size > 1 ? "team" : "details"; state.error = null; render(); }
+  else if (act === "toDetails") { collect(); state.step = "details"; state.error = null; state.bad = []; render(); scrollTo(0, 0); }
   else if (act === "retry-pay") { state.error = null; render(); startPayment(); }
   else if (act === "pay-now") submitPayment();
 });
