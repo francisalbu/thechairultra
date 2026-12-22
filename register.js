@@ -22,7 +22,7 @@ const PDFJS = new URL("vendor/pdfjs/", import.meta.url).href;
 const S = {
   en: {
     when: "April 10th 2027 · Lisbon", s1: "Select tickets", s2: "Details", s3: "Payment", remaining: "Remaining time",
-    pick: "How are you running?", incl: "Includes insurance + race kit", inclTip: "The price includes the sports accident insurance and the athlete's race kit.", one: "1 runner", team: "Team of {n}", perTeam: "per team", perAthlete: "per athlete · VAT incl.", ticketsLine: "{n} tickets", soldout: "Sold out",
+    pick: "How are you running?", pickSub: "Choose your category.", repNote: "The person who completes the registration and payment is automatically considered by the organization the team's official representative.", incl: "Includes insurance + race kit", inclTip: "The price includes the sports accident insurance and the athlete's race kit.", one: "1 runner", team: "Team of {n}", perTeam: "per team", perAthlete: "per athlete · VAT incl.", ticketsLine: "{n} tickets", soldout: "Sold out",
     division: "Category", men: "Men", women: "Women", mixed: "Mixed", howMany: "Women in the team: {w} · Men: {m}",
     cont: "Continue", loading: "Loading…",
     yours: "Your details", nameL: "Name", first: "First name", last: "Last name", emailL: "Your email address", email: "Email address",
@@ -71,7 +71,7 @@ const S = {
   },
   pt: {
     when: "10 de abril de 2027 · Lisboa", s1: "Bilhetes", s2: "Dados", s3: "Pagamento", remaining: "Tempo restante",
-    pick: "Como vais correr?", incl: "Inclui seguro + race kit", inclTip: "O preço inclui o seguro de acidentes desportivos e o race kit do atleta.", one: "1 atleta", team: "Equipa de {n}", perTeam: "por equipa", perAthlete: "por atleta · IVA incl.", ticketsLine: "{n} bilhetes", soldout: "Esgotado",
+    pick: "Como vais correr?", pickSub: "Escolhe a tua modalidade.", repNote: "O elemento que realiza a inscrição e o pagamento será automaticamente considerado pela organização o representante oficial da equipa.", incl: "Inclui seguro + race kit", inclTip: "O preço inclui o seguro de acidentes desportivos e o race kit do atleta.", one: "1 atleta", team: "Equipa de {n}", perTeam: "por equipa", perAthlete: "por atleta · IVA incl.", ticketsLine: "{n} bilhetes", soldout: "Esgotado",
     division: "Escalão", men: "Masculino", women: "Feminino", mixed: "Misto", howMany: "Mulheres na equipa: {w} · Homens: {m}",
     cont: "Continuar", loading: "A carregar…",
     yours: "Os teus dados", nameL: "Nome", first: "Nome", last: "Apelido", emailL: "O teu email", email: "Email",
@@ -275,7 +275,7 @@ function viewSelect() {
       <span class="cat-p">${out ? t("soldout") : `${each}<small>${t("perAthlete")}</small><small class="incl">${t("incl")} <i class="tip" tabindex="0" role="img" aria-label="${esc(t("inclTip"))}" data-tip="${esc(t("inclTip"))}">i</i></small>`}</span></button>`;
   }).join("");
   let div = "";
-  return `<h1 style="font-size:clamp(26px,3.8vw,38px)">${t("pick")}</h1><div class="cats">${cats}</div>${div}${msg()}
+  return `<h1 style="font-size:clamp(26px,3.8vw,38px)">${t("pick")}</h1><p class="sub">${t("pickSub")}</p><div class="cats">${cats}</div>${div}${msg()}
     <button type="button" class="go" data-act="reserve"${cur && !state.busy && (!TS_KEY || tsToken) ? "" : " disabled"}>${t("cont")}</button>`;
 }
 
@@ -293,7 +293,7 @@ function viewDetails() {
     : `<div class="tk${EMAIL.test(a.email) ? " ok" : ""}">
       <em class="tk-n">${String(i + 1).padStart(2, "0")}</em>
       <div><b>${t("athlete", { n: i + 1 })}</b><div class="f" style="margin:10px 0 0"><input type="email" name="mate_${i}" placeholder="${t("mateEmail", { n: i + 1 })}" aria-label="${t("mateEmail", { n: i + 1 })}" value="${esc(a.email)}" maxlength="254" autocomplete="off" class="${badc("mate_" + i)}" /></div></div></div>`).join("");
-  return `<form id="f" novalidate><h1>${t(inv ? "invT" : "yours")}</h1>${inv ? `<p class="sub">${t("invP", { captain: esc(inv.captain), type: NAMES[state.code] || esc(state.code) })}</p>` : ""}
+  return `<form id="f" novalidate><h1>${t(inv ? "invT" : "yours")}</h1>${inv ? `<p class="sub">${t("invP", { captain: esc(inv.captain), type: NAMES[state.code] || esc(state.code) })}</p>` : (team ? `<p class="sub">${t("repNote")}</p>` : "")}
     <p class="lbl">${t("nameL")}</p>
     <div class="row">${inp("first_name", t("first"), "text", "given-name")}${inp("last_name", t("last"), "text", "family-name")}</div>
     ${gender}
@@ -306,7 +306,7 @@ function viewDetails() {
     <div class="f"><label class="cc"><img src="${flag(cc)}" alt="" /><span>${esc(region(cc))}</span><select name="country" aria-label="${t("country")}" autocomplete="country">${countryOpts(CODES, cc, false)}</select></label></div>
     <p class="lbl">${t("nifL")}</p>${inp("nif", t("nif"), "text", "off", 20)}
     `}
-    <h2>${t("stpEm")}</h2><p class="sub">${t("emH")}</p>
+    <h2>${t("stpEm")}</h2>
     ${inp("em_name", t("emName"), "text", "", 120)}
     <div class="f tel"><label class="cc"><img src="${flag(ecc)}" alt="" /><span>+${DIAL[ecc]}</span><select name="em_cc" aria-label="${t("prefix")}">${countryOpts(Object.keys(DIAL), ecc, true)}</select></label>
       <input type="tel" name="em_num" placeholder="${t("emPhone")}" aria-label="${t("emPhone")}" value="${esc(b.em_num)}" maxlength="15" inputmode="tel" autocomplete="off" class="${badc("em_phone")}" /></div>
