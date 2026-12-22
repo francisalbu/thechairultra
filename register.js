@@ -345,7 +345,7 @@ function viewSide() {
   const total = price;
   const vat = Math.round((price - fee) * VAT / (100 + VAT)); // IVA só do preço do bilhete
   return `<h2>${t("overview")}</h2>
-    <div class="ev"><b>thechair<em>.24</em></b><span>${t("when")}</span></div>
+    <div class="ev"><b><img src="/media/logo-24.png" alt="thechair.24" /></b><span>${t("when")}</span></div>
     <div class="ev" style="padding-top:0"><b>.${NAMES[cur.code]}</b></div>
     <div class="vat"><div><span>${t("subtotal")} · ${t("ticketsLine", { n: cur.team_size })}</span><span>${money(price - fee - vat)}</span></div><div><span>${t("vat", { n: VAT })}</span><span>${money(vat)}</span></div></div>
     <div class="fee"><span>${t("fee")}</span><span>${money(fee)}</span></div>
