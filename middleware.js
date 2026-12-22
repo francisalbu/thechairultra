@@ -3,14 +3,14 @@
 // Os links de convite de equipa (?invite=...) passam sem palavra-passe: o token do convite já é pessoal.
 // Se a variável não existir, o registo fica fechado.
 
-export const config = { matcher: ["/", "/register.html"] };
+export const config = { matcher: ["/", "/register.html", "/admin.html"] };
 
 const HOST = "waitlist.thechairultra.com";
 const COOKIE = "wl_access";
 
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const next = () => new Response(null, { headers: { "x-middleware-next": "1" } });
-const rewrite = (url, path) => new Response(null, { headers: { "x-middleware-rewrite": new URL(path, url).toString() } });
+const rewrite = (url, path) => new Response(null, { status: 307, headers: { location: new URL(path, url).toString(), "cache-control": "no-store" } });
 // na raiz, mostra o registo (o index.html do site público tem prioridade sobre o vercel.json)
 const serve = (url) => (url.pathname === "/" ? rewrite(url, "/register.html") : next());
 const cookie = (req, name) => (req.headers.get("cookie") || "").split(/;\s*/).map((c) => c.split("=")).find(([k]) => k === name)?.[1];
@@ -37,7 +37,7 @@ export default async function middleware(req) {
   if (req.method === "POST") {
     const pw = String((await req.formData()).get("pw") || "");
     if ((await sha("wl:" + pw)) !== token) return page("Palavra-passe errada.");
-    return new Response(null, { status: 303, headers: { location: "/", "set-cookie": `${COOKIE}=${token}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`, "cache-control": "no-store" } });
+    return new Response(null, { status: 303, headers: { location: "/register.html", "set-cookie": `${COOKIE}=${token}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`, "cache-control": "no-store" } });
   }
   if (cookie(req, COOKIE) === token) return serve(url);
   return page();
