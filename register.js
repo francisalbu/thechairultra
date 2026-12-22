@@ -145,9 +145,9 @@ const countryOpts = (list, sel, dial) => list.map((c) => [c, region(c)]).sort((a
 async function makeApi() {
   if (PREVIEW) {
     const types = [
-      { code: "solo", team_size: 1, price_cents: 8000, on_sale: true, remaining: 180 },
-      { code: "duo", team_size: 2, price_cents: 15000, on_sale: true, remaining: 100 },
-      { code: "crew4", team_size: 4, price_cents: 26000, on_sale: true, remaining: 50 },
+      { code: "solo", team_size: 1, price_cents: 9800, on_sale: true, remaining: 180 },
+      { code: "duo", team_size: 2, price_cents: 18000, on_sale: true, remaining: 100 },
+      { code: "crew4", team_size: 4, price_cents: 34000, on_sale: true, remaining: 50 },
     ];
     return {
       types: async () => types,

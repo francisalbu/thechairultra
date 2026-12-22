@@ -56,9 +56,9 @@ async function makeApi() {
 // Dados de exemplo, só para ver o aspeto em localhost.
 function previewApi() {
   const types = [
-    { code: "solo", team_size: 1, price_cents: 9882, capacity: 250, hold_minutes: 30, on_sale: true, paid: 0, holds: 0 },
-    { code: "duo", team_size: 2, price_cents: 18750, capacity: 150, hold_minutes: 30, on_sale: true, paid: 0, holds: 0 },
-    { code: "crew4", team_size: 4, price_cents: 35473, capacity: 70, hold_minutes: 30, on_sale: false, paid: 0, holds: 0 },
+    { code: "solo", team_size: 1, price_cents: 9800, capacity: 250, hold_minutes: 30, on_sale: true, paid: 0, holds: 0 },
+    { code: "duo", team_size: 2, price_cents: 18000, capacity: 150, hold_minutes: 30, on_sale: true, paid: 0, holds: 0 },
+    { code: "crew4", team_size: 4, price_cents: 34000, capacity: 70, hold_minutes: 30, on_sale: false, paid: 0, holds: 0 },
   ];
   const first = ["Rui", "Ana", "Marta", "Inês", "João", "Tiago", "Sofia", "Pedro", "Carla", "Nuno", "Rita", "Hugo"], last = ["Costa", "Silva", "Lopes", "Rocha", "Pires", "Melo", "Dias", "Nunes"];
   const regs = [];
