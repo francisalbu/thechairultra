@@ -26,7 +26,8 @@
     .top { position: sticky; top: 0; z-index: 5; background: rgba(0,0,0,.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
     .top-in { max-width: 1120px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; gap: 18px; }
     .brand { text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -.03em; }
-    .brand em { font-style: italic; font-weight: 400; color: var(--volt); }
+    .brand { display: block; position: relative; overflow: hidden; width: 170px; aspect-ratio: 1380 / 300; }
+    .brand img { position: absolute; left: -24.5%; top: 50%; width: 145%; height: auto; transform: translateY(-50%); display: block; }
     .when { font-size: 12px; color: var(--mute); margin-top: 3px; }
     .timer { margin-left: auto; text-align: right; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
     .timer b { display: block; margin-top: 3px; font-size: 18px; letter-spacing: 0; text-transform: none; font-weight: 800; color: var(--volt); font-variant-numeric: tabular-nums; }
@@ -218,7 +219,7 @@
   <header class="top">
     <div class="top-in">
       <div>
-        <a class="brand" href="/24h.html" aria-label="thechair.24">thechair<em>.24</em></a>
+        <a class="brand" href="/24h.html" aria-label="thechair.24"><img src="/media/logo-24.png" alt="thechair.24" /></a>
         <p class="when" id="when"></p>
       </div>
       <div class="timer" id="timer" hidden><span id="timer-l"></span><b id="timer-v"></b></div>
