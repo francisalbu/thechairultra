@@ -15,7 +15,7 @@ const feeOf = (cents) => cents - Math.round(cents / (1 + FEE_PCT / 100));
 // Documento que cada atleta tem de ler até ao fim e assinar. Muda a versão sempre que o PDF mudar.
 // Termo de responsabilidade: um PDF por idioma; a versão assinada fica guardada com a assinatura
 const DOCS = "https://exxqaluncgpzbopeikdh.supabase.co/storage/v1/object/public/Docs/";
-const WAIVERS = { pt: { url: DOCS + "risco_pt.pdf", version: "risco_pt" }, en: { url: DOCS + "risk_en.pdf", version: "risk_en" } };
+const WAIVERS = { pt: { url: DOCS + "risk_pt_pt.pdf", version: "risk_pt_pt" }, en: { url: DOCS + "risk_en_en.pdf", version: "risk_en_en" } };
 const waiver = () => WAIVERS[lang] || WAIVERS.en;
 const PDFJS = new URL("vendor/pdfjs/", import.meta.url).href;
 
@@ -34,7 +34,7 @@ const S = {
     matesOk: "Teammates' consent", matesOkD: "I confirm that my teammates have agreed to me sharing their email address with The Chair Ultra, so that they can receive the invitation and complete their registration.",
     teamL: "Team name", teamPh: "Team name", teamH: "This name appears in the standings and on the live broadcast. The organisation may reject offensive names.", e_team_name: "Please choose a valid team name (real words, nothing offensive).",
     a1Hint: "Uses the details you filled in above.", invSubmit: "Complete registration", e_sign: "Please read the waiver to the end and accept it.", e_mates_consent: "Please confirm that your teammates agreed to share their email address.",
-    perso: "Who's running?", persoSub: "Enter the email address of each athlete on your team. Each one gets a link to fill in their details and accept the waiver, and has 3 days to do so. Otherwise, the team's registration is cancelled and the amount is refunded, without the administration fee. The spot is only confirmed once the team is complete.",
+    perso: "Who's running?", persoSub: "Enter the email address of each team member, who will have 3 days to fill in their details and accept the terms, otherwise the registration is cancelled and refunded, without the administration fee.<br /><br />The spot is only confirmed once the team is complete.",
     captain: "You (team captain)", mateEmail: "Email address of athlete {n}", pendingMate: "gets an email to complete", e_mates: "Add a valid email address for every teammate.",
     doneTeam: "We've emailed your teammates a personal link to fill in their details and accept the waiver. Your team is complete once they all do. They have 72 hours: after that the team loses its place and your payment is refunded.",
     doneDuo: "We've emailed your teammate a personal link to fill in their details. Your team is complete once they do. They have 72 hours: after that the team loses its place and your payment is refunded.",
@@ -83,7 +83,7 @@ const S = {
     matesOk: "Consentimento dos colegas de equipa", matesOkD: "Confirmo que os meus colegas de equipa me autorizaram a partilhar o email deles com o The Chair Ultra, para receberem o convite e concluírem a inscrição.",
     teamL: "Nome da equipa", teamPh: "Nome da equipa", teamH: "Este nome aparece nas classificações e na transmissão em direto. A organização pode recusar nomes ofensivos.", e_team_name: "Escolhe um nome de equipa válido (palavras reais, nada ofensivo).",
     a1Hint: "Com os dados que preencheste acima.", invSubmit: "Completar inscrição", e_sign: "Lê o termo de responsabilidade até ao fim e aceita-o.", e_mates_consent: "Confirma que os teus colegas autorizaram a partilha do email.",
-    perso: "Quem vai correr?", persoSub: "Indica o email de cada atleta da tua equipa. Cada um recebe um link para preencher os seus dados e aceitar o termo de responsabilidade, e tem 3 dias para o fazer. Caso contrário, a inscrição da equipa é cancelada e o valor é reembolsado, sem a taxa administrativa. A vaga só fica confirmada quando a equipa estiver completa.",
+    perso: "Quem vai correr?", persoSub: "Indica o email de cada elemento da equipa, que terá 3 dias para preencher os dados e aceitar os termos, caso contrário a inscrição é cancelada e reembolsada, sem a taxa administrativa.<br /><br />A vaga só fica confirmada quando a equipa estiver completa.",
     captain: "Tu (capitão da equipa)", mateEmail: "Email do atleta {n}", pendingMate: "recebe um email para completar", e_mates: "Indica um email válido para cada colega de equipa.",
     doneTeam: "Enviámos aos teus colegas um link pessoal para preencherem os dados e aceitarem o termo de responsabilidade. A equipa fica completa quando todos o fizerem. Têm 72 horas: depois disso a equipa perde o lugar e o pagamento é reembolsado.",
     doneDuo: "Enviámos ao teu colega um link pessoal para preencher os dados. A equipa fica completa quando o fizer. Tem 72 horas: depois disso a equipa perde o lugar e o pagamento é reembolsado.",
