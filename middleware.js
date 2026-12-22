@@ -10,6 +10,9 @@ const COOKIE = "wl_access";
 
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const next = () => new Response(null, { headers: { "x-middleware-next": "1" } });
+const rewrite = (url, path) => new Response(null, { headers: { "x-middleware-rewrite": new URL(path, url).toString() } });
+// na raiz, mostra o registo (o index.html do site público tem prioridade sobre o vercel.json)
+const serve = (url) => (url.pathname === "/" ? rewrite(url, "/register.html") : next());
 const cookie = (req, name) => (req.headers.get("cookie") || "").split(/;\s*/).map((c) => c.split("=")).find(([k]) => k === name)?.[1];
 
 const page = (msg = "") => new Response(`<!doctype html><html lang="pt"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex, nofollow" /><title>thechair.24</title>
@@ -23,8 +26,9 @@ ${msg ? `<p class="e">${msg}</p>` : ""}<input type="password" name="pw" placehol
 
 export default async function middleware(req) {
   const url = new URL(req.url);
+  if (url.hostname === "dash.thechairultra.com") return url.pathname === "/" ? rewrite(url, "/admin.html") : next();
   if (url.hostname !== HOST) return next(); // só protege o domínio da waitlist
-  if (url.searchParams.has("invite")) return next(); // convites de equipa
+  if (url.searchParams.has("invite")) return serve(url); // convites de equipa
 
   const secret = process.env.WAITLIST_PASSWORD;
   if (!secret) return page("O registo ainda não está aberto.");
@@ -35,6 +39,6 @@ export default async function middleware(req) {
     if ((await sha("wl:" + pw)) !== token) return page("Palavra-passe errada.");
     return new Response(null, { status: 303, headers: { location: "/", "set-cookie": `${COOKIE}=${token}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`, "cache-control": "no-store" } });
   }
-  if (cookie(req, COOKIE) === token) return next();
+  if (cookie(req, COOKIE) === token) return serve(url);
   return page();
 }
