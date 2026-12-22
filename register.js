@@ -22,13 +22,13 @@ const PDFJS = new URL("vendor/pdfjs/", import.meta.url).href;
 const S = {
   en: {
     when: "April 10th 2027 · Lisbon", s1: "Select tickets", s2: "Details", s2b: "Team", s3: "Payment", teamStep: "Your team", contBtn: "Continue", backD: "Back to your details", remaining: "Remaining time",
-    pick: "How are you running?", pickSub: "Choose your category.", repNote: "The person who completes the registration and payment is automatically considered by the organization the team's official representative.", incl: "Includes insurance + race kit", inclTip: "The price includes the sports accident insurance and the athlete's race kit.", one: "1 runner", team: "Team of {n}", perTeam: "per team", perAthlete: "per athlete · VAT incl.", ticketsLine: "{n} tickets", soldout: "Sold out",
+    pick: "How are you running?", pickSub: "Choose your category.", repNote: "The person who completes the registration and payment is automatically considered by the organization the team's official representative.", incl: "Includes race kit and insurance", inclTip: "The price includes the sports accident insurance and the athlete's race kit.", one: "1 runner", team: "Team of {n}", perTeam: "per team", perAthlete: "per athlete · VAT incl.", ticketsLine: "{n} tickets", soldout: "Sold out",
     division: "Category", men: "Men", women: "Women", mixed: "Mixed", howMany: "Women in the team: {w} · Men: {m}",
     cont: "Continue", loading: "Loading…",
     yours: "Your details", nameL: "Name", first: "First name", last: "Last name", emailL: "Your email address", email: "Email address",
     phoneL: "Your phone number", phone: "Phone number", prefix: "Country code", addrL: "Your address", street: "Street and house number", postal: "Postal code", city: "City", country: "Country",
     extra: "Required confirmations", extraSub: "You have to accept both to complete your registration.", waiverOk: "Waiver acceptance", waiverOkD: "I have read the event waiver to the end and I accept it.",
-    privacy: "Privacy Policy confirmation", privacyD: "I hereby confirm the <a href=\"/privacy-policy/en\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a> of The Chair Ultra.",
+    privacy: "Privacy Policy and Terms & Conditions", privacyD: "I hereby confirm the <a href=\"/privacy-policy/en\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a> of The Chair Ultra and the <a href=\"/terms/en\" target=\"_blank\" rel=\"noopener\">Terms & Conditions</a> of the event.",
     rules: "Acceptance of the Rules", rulesD: "I have read and accept the <a href=\"/rules/en\" target=\"_blank\" rel=\"noopener\">thechair.24 Rules</a>.",
     terms: "Terms & Conditions confirmation", termsD: "I hereby confirm the <a href=\"/terms/en\" target=\"_blank\" rel=\"noopener\">Terms & Conditions</a> of the event.",
     matesOk: "Teammates' consent", matesOkD: "I confirm that my teammates have agreed to me sharing their email address with The Chair Ultra, so that they can receive the invitation and complete their registration.",
@@ -71,13 +71,13 @@ const S = {
   },
   pt: {
     when: "10 de abril de 2027 · Lisboa", s1: "Bilhetes", s2: "Dados", s2b: "Equipa", s3: "Pagamento", teamStep: "A tua equipa", contBtn: "Continuar", backD: "Voltar aos teus dados", remaining: "Tempo restante",
-    pick: "Como vais correr?", pickSub: "Escolhe a tua modalidade.", repNote: "O elemento que realiza a inscrição e o pagamento será automaticamente considerado pela organização o representante oficial da equipa.", incl: "Inclui seguro + race kit", inclTip: "O preço inclui o seguro de acidentes desportivos e o race kit do atleta.", one: "1 atleta", team: "Equipa de {n}", perTeam: "por equipa", perAthlete: "por atleta · IVA incl.", ticketsLine: "{n} bilhetes", soldout: "Esgotado",
+    pick: "Como vais correr?", pickSub: "Escolhe a tua modalidade.", repNote: "O elemento que realiza a inscrição e o pagamento será automaticamente considerado pela organização o representante oficial da equipa.", incl: "Inclui race kit e seguro", inclTip: "O preço inclui o seguro de acidentes desportivos e o race kit do atleta.", one: "1 atleta", team: "Equipa de {n}", perTeam: "por equipa", perAthlete: "por atleta · IVA incl.", ticketsLine: "{n} bilhetes", soldout: "Esgotado",
     division: "Escalão", men: "Masculino", women: "Feminino", mixed: "Misto", howMany: "Mulheres na equipa: {w} · Homens: {m}",
     cont: "Continuar", loading: "A carregar…",
     yours: "Os teus dados", nameL: "Nome", first: "Nome", last: "Apelido", emailL: "O teu email", email: "Email",
     phoneL: "O teu telemóvel", phone: "Número de telemóvel", prefix: "Indicativo", addrL: "A tua morada", street: "Rua e número", postal: "Código postal", city: "Localidade", country: "País",
     extra: "Confirmações obrigatórias", extraSub: "Tens de aceitar as duas para concluir a inscrição.", waiverOk: "Aceitação do termo de responsabilidade", waiverOkD: "Li o termo de responsabilidade até ao fim e aceito-o.",
-    privacy: "Confirmação da Política de Privacidade", privacyD: "Confirmo a <a href=\"/privacy-policy\" target=\"_blank\" rel=\"noopener\">Política de Privacidade</a> do The Chair Ultra.",
+    privacy: "Política de Privacidade e Termos e Condições", privacyD: "Confirmo a <a href=\"/privacy-policy\" target=\"_blank\" rel=\"noopener\">Política de Privacidade</a> do The Chair Ultra e os <a href=\"/terms\" target=\"_blank\" rel=\"noopener\">Termos e Condições</a> do evento.",
     rules: "Aceitação do Regulamento", rulesD: "Li e aceito o <a href=\"/rules\" target=\"_blank\" rel=\"noopener\">Regulamento do thechair.24</a>.",
     terms: "Confirmação dos Termos e Condições", termsD: "Confirmo os <a href=\"/terms\" target=\"_blank\" rel=\"noopener\">Termos e Condições</a> do evento.",
     matesOk: "Consentimento dos colegas de equipa", matesOkD: "Confirmo que os meus colegas de equipa me autorizaram a partilhar o email deles com o The Chair Ultra, para receberem o convite e concluírem a inscrição.",
@@ -318,7 +318,7 @@ function viewDetails() {
       <input type="tel" name="em_num" placeholder="${t("emPhone")}" aria-label="${t("emPhone")}" value="${esc(b.em_num)}" maxlength="15" inputmode="tel" autocomplete="off" class="${badc("em_phone")}" /></div>
     <h2>${t("waiver")}</h2><div class="docbox ${badc("docbox")}" id="docbox" style="margin-top:14px"></div>
     <label class="tog ${badc("waiver_ok")}"><input type="checkbox" name="waiver_ok"${sign.read ? "" : " disabled"}${sign.read && b.waiver_ok ? " checked" : ""} /><span class="sw"></span><b>${t("waiverOk")}</b><span class="d">${t("waiverOkD")}</span></label>
-    ${tog("rules", "rules", "rulesD")}${tog("privacy", "privacy", "privacyD")}${tog("terms", "terms", "termsD")}
+    ${tog("rules", "rules", "rulesD")}${tog("privacy", "privacy", "privacyD")}
     ${msg()}
     <button type="submit" class="go"${state.busy ? " disabled" : ""}>${t(inv ? "invSubmit" : team ? "contBtn" : "toPay")}</button>
     ${inv ? "" : `<button type="button" class="back" data-act="change">${t("change")}</button>`}</form>`;
@@ -350,7 +350,7 @@ function viewSide() {
     <div class="vat"><div><span>${t("subtotal")} · ${t("ticketsLine", { n: cur.team_size })}</span><span>${money(price - fee - vat)}</span></div><div><span>${t("vat", { n: VAT })}</span><span>${money(vat)}</span></div></div>
     <div class="fee"><span>${t("fee")}</span><span>${money(fee)}</span></div>
     <div class="ln tot"><span>${t("total")}<small>${t("inclTax")}</small></span><b>${money(total)}</b></div>
-    <p class="incl-n">${t("incl")} <i class="tip" tabindex="0" role="img" aria-label="${esc(t("inclTip"))}" data-tip="${esc(t("inclTip"))}">i</i></p>`;
+    <p class="incl-n">${t("incl")}</p>`;
 }
 
 const msg = () => (state.error ? `<p class="msg" role="alert">${t("e_" + state.error)}</p>` : "");
@@ -401,7 +401,7 @@ function collect() {
   const f = document.getElementById("f");
   if (!f) return;
   const fd = new FormData(f), g = (k) => String(fd.get(k) ?? "").trim();
-  const nb = { first_name: g("first_name"), last_name: g("last_name"), email: g("email").toLowerCase(), phone_cc: g("phone_cc"), phone: g("phone"), street: g("street"), postal_code: g("postal_code"), city: g("city"), country: g("country"), gender: g("gender"), team_name: g("team_name"), em_name: g("em_name"), em_cc: g("em_cc"), em_num: g("em_num"), em_phone: DIAL[g("em_cc")] ? "+" + DIAL[g("em_cc")] + " " + g("em_num") : g("em_num"), nif: g("nif"), privacy: fd.has("privacy"), terms: fd.has("terms"), rules: fd.has("rules"), mates_ok: fd.has("mates_ok"), waiver_ok: fd.has("waiver_ok") };
+  const nb = { first_name: g("first_name"), last_name: g("last_name"), email: g("email").toLowerCase(), phone_cc: g("phone_cc"), phone: g("phone"), street: g("street"), postal_code: g("postal_code"), city: g("city"), country: g("country"), gender: g("gender"), team_name: g("team_name"), em_name: g("em_name"), em_cc: g("em_cc"), em_num: g("em_num"), em_phone: DIAL[g("em_cc")] ? "+" + DIAL[g("em_cc")] + " " + g("em_num") : g("em_num"), nif: g("nif"), privacy: fd.has("privacy"), terms: fd.has("privacy"), rules: fd.has("rules"), mates_ok: fd.has("mates_ok"), waiver_ok: fd.has("waiver_ok") };
   // só actualiza os campos presentes neste passo (os outros mantêm-se)
   const old = state.buyer || {};
   state.buyer = {};
@@ -447,7 +447,7 @@ function validate(part = "all") {
   if ((myPhone && digits(b.em_phone) === myPhone) || norm(b.em_name) === norm(b.first_name + " " + b.last_name)) return [["em_phone", "em_name"], "emergency_same"];
   if (!sign.read) return [["docbox", "waiver_ok"], "sign"];
   if (!b.waiver_ok) return [["waiver_ok"], "sign"];
-  const noConsent = ["rules", "privacy", "terms"].filter((k) => !b[k]);
+  const noConsent = ["rules", "privacy"].filter((k) => !b[k]);
   if (noConsent.length) return [noConsent, "consent"];
   if (part === "all") return validateTeam() || [[], null];
   return [[], null];
