@@ -29,6 +29,7 @@ const S = {
     phoneL: "Your phone number", phone: "Phone number", prefix: "Country code", addrL: "Your address", street: "Street and house number", postal: "Postal code", city: "City", country: "Country",
     extra: "Required confirmations", extraSub: "You have to accept both to complete your registration.", waiverOk: "Waiver acceptance", waiverOkD: "I have read the event waiver to the end and I accept it.",
     privacy: "Privacy Policy confirmation", privacyD: "I hereby confirm the <a href=\"/privacy-policy/en\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a> of The Chair Ultra.",
+    rules: "Acceptance of the Rules", rulesD: "I have read and accept the <a href=\"/rules/en\" target=\"_blank\" rel=\"noopener\">thechair.24 Rules</a>.",
     terms: "Terms & Conditions confirmation", termsD: "I hereby confirm the <a href=\"/terms/en\" target=\"_blank\" rel=\"noopener\">Terms & Conditions</a> of the event.",
     matesOk: "Teammates' consent", matesOkD: "I confirm that my teammates have agreed to me sharing their email address with The Chair Ultra, so that they can receive the invitation and complete their registration.",
     teamL: "Team name", teamPh: "Team name", teamH: "This name appears in the standings and on the live broadcast. The organisation may reject offensive names.", e_team_name: "Please choose a valid team name (real words, nothing offensive).",
@@ -77,6 +78,7 @@ const S = {
     phoneL: "O teu telemóvel", phone: "Número de telemóvel", prefix: "Indicativo", addrL: "A tua morada", street: "Rua e número", postal: "Código postal", city: "Localidade", country: "País",
     extra: "Confirmações obrigatórias", extraSub: "Tens de aceitar as duas para concluir a inscrição.", waiverOk: "Aceitação do termo de responsabilidade", waiverOkD: "Li o termo de responsabilidade até ao fim e aceito-o.",
     privacy: "Confirmação da Política de Privacidade", privacyD: "Confirmo a <a href=\"/privacy-policy\" target=\"_blank\" rel=\"noopener\">Política de Privacidade</a> do The Chair Ultra.",
+    rules: "Aceitação do Regulamento", rulesD: "Li e aceito o <a href=\"/rules\" target=\"_blank\" rel=\"noopener\">Regulamento do thechair.24</a>.",
     terms: "Confirmação dos Termos e Condições", termsD: "Confirmo os <a href=\"/terms\" target=\"_blank\" rel=\"noopener\">Termos e Condições</a> do evento.",
     matesOk: "Consentimento dos colegas de equipa", matesOkD: "Confirmo que os meus colegas de equipa me autorizaram a partilhar o email deles com o The Chair Ultra, para receberem o convite e concluírem a inscrição.",
     teamL: "Nome da equipa", teamPh: "Nome da equipa", teamH: "Este nome aparece nas classificações e na transmissão em direto. A organização pode recusar nomes ofensivos.", e_team_name: "Escolhe um nome de equipa válido (palavras reais, nada ofensivo).",
@@ -310,7 +312,7 @@ function viewDetails() {
       <input type="tel" name="em_num" placeholder="${t("emPhone")}" aria-label="${t("emPhone")}" value="${esc(b.em_num)}" maxlength="15" inputmode="tel" autocomplete="off" class="${badc("em_phone")}" /></div>
     <h2>${t("waiver")}</h2><div class="docbox ${badc("docbox")}" id="docbox" style="margin-top:14px"></div>
     <label class="tog ${badc("waiver_ok")}"><input type="checkbox" name="waiver_ok"${sign.read ? "" : " disabled"}${sign.read && b.waiver_ok ? " checked" : ""} /><span class="sw"></span><b>${t("waiverOk")}</b><span class="d">${t("waiverOkD")}</span></label>
-    ${tog("privacy", "privacy", "privacyD")}${tog("terms", "terms", "termsD")}
+    ${tog("privacy", "privacy", "privacyD")}${tog("terms", "terms", "termsD")}${tog("rules", "rules", "rulesD")}
     ${team ? `<h2>${t("teamL")}</h2>${inp("team_name", t("teamPh"), "text", "off", 30)}<p class="hint" style="margin:-6px 0 14px">${t("teamH")}</p>` : ""}
     ${team ? `<h2>${t("perso")}</h2><p class="sub">${t("persoSub")}</p><div class="tks">${rows}</div>${tog("mates_ok", "matesOk", "matesOkD")}` : ""}
     ${msg()}
@@ -392,7 +394,7 @@ function collect() {
   const f = document.getElementById("f");
   if (!f) return;
   const fd = new FormData(f), g = (k) => String(fd.get(k) ?? "").trim();
-  state.buyer = { first_name: g("first_name"), last_name: g("last_name"), email: g("email").toLowerCase(), phone_cc: g("phone_cc"), phone: g("phone"), street: g("street"), postal_code: g("postal_code"), city: g("city"), country: g("country"), gender: g("gender"), team_name: g("team_name"), em_name: g("em_name"), em_cc: g("em_cc"), em_num: g("em_num"), em_phone: DIAL[g("em_cc")] ? "+" + DIAL[g("em_cc")] + " " + g("em_num") : g("em_num"), nif: g("nif"), privacy: fd.has("privacy"), terms: fd.has("terms"), mates_ok: fd.has("mates_ok"), waiver_ok: fd.has("waiver_ok") };
+  state.buyer = { first_name: g("first_name"), last_name: g("last_name"), email: g("email").toLowerCase(), phone_cc: g("phone_cc"), phone: g("phone"), street: g("street"), postal_code: g("postal_code"), city: g("city"), country: g("country"), gender: g("gender"), team_name: g("team_name"), em_name: g("em_name"), em_cc: g("em_cc"), em_num: g("em_num"), em_phone: DIAL[g("em_cc")] ? "+" + DIAL[g("em_cc")] + " " + g("em_num") : g("em_num"), nif: g("nif"), privacy: fd.has("privacy"), terms: fd.has("terms"), rules: fd.has("rules"), mates_ok: fd.has("mates_ok"), waiver_ok: fd.has("waiver_ok") };
   state.athletes.forEach((a, i) => { if (i > 0) a.email = g("mate_" + i).toLowerCase(); });
 }
 
@@ -424,7 +426,7 @@ function validate() {
   if (dup.length) return [dup, "duplicate_email"];
   // quem inscreve uma equipa confirma que os colegas autorizaram a partilha do email
   if (!inv && type().team_size > 1 && !b.mates_ok) return [["mates_ok"], "mates_consent"];
-  const noConsent = ["privacy", "terms"].filter((k) => !b[k]);
+  const noConsent = ["privacy", "terms", "rules"].filter((k) => !b[k]);
   if (noConsent.length) return [noConsent, "consent"];
   return [[], null];
 }
