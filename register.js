@@ -63,7 +63,7 @@ const S = {
     refT: "Sold out while you were paying", refP: "The last place was taken before your payment went through. You've been refunded in full.",
     expT: "Time's up", expP: "Your reservation expired and the place was released. You can start again.", restart: "Start again",
     closedT: "Registrations aren't open yet", closedP: "Follow @thechairultra to know when they open.",
-    e_required: "Please fill in the highlighted fields.", e_consent: "Please confirm the statements to continue.", e_perso: "Fill in your athlete details and sign to continue.",
+    e_required: "Please fill in the highlighted fields (check the phone number).", e_consent: "Please confirm the statements to continue.", e_perso: "Fill in your athlete details and sign to continue.",
     e_duplicate_email: "Each athlete needs a different email address.", e_gender_mismatch: "The athletes' genders don't match the category you picked.",
     e_sold_out: "This category just sold out.", e_closed: "Registrations aren't open yet.", e_generic: "Something went wrong. Please try again.",
     e_rate_limited: "Too many attempts. Wait a few minutes and try again.", e_too_many_holds: "You already have reservations in progress. Finish one, or wait for them to expire.", e_captcha: "We couldn't confirm you're not a robot. Please try again.",
@@ -112,7 +112,7 @@ const S = {
     refT: "Esgotou enquanto pagavas", refP: "A última vaga foi ocupada antes de o teu pagamento ser concluído. Foste reembolsado na totalidade.",
     expT: "O tempo acabou", expP: "A tua reserva expirou e o lugar foi libertado. Podes começar de novo.", restart: "Começar de novo",
     closedT: "As inscrições ainda não abriram", closedP: "Segue @thechairultra para saberes quando abrem.",
-    e_required: "Preenche os campos assinalados.", e_consent: "Confirma as declarações para continuar.", e_perso: "Preenche os teus dados de atleta e assina para continuar.",
+    e_required: "Preenche os campos assinalados (verifica o número de telemóvel).", e_consent: "Confirma as declarações para continuar.", e_perso: "Preenche os teus dados de atleta e assina para continuar.",
     e_duplicate_email: "Cada atleta precisa de um email diferente.", e_gender_mismatch: "Os géneros dos atletas não correspondem ao escalão escolhido.",
     e_sold_out: "Esta categoria acabou de esgotar.", e_closed: "As inscrições ainda não abriram.", e_generic: "Algo correu mal. Tenta outra vez.",
     e_rate_limited: "Demasiadas tentativas. Espera uns minutos e tenta outra vez.", e_too_many_holds: "Já tens reservas em curso. Termina uma, ou espera que expirem.", e_captcha: "Não conseguimos confirmar que não és um robô. Tenta outra vez.",
@@ -412,6 +412,13 @@ function collect() {
   state.athletes.forEach((a, i) => { if (i > 0) a.email = g("mate_" + i).toLowerCase(); });
 }
 
+// Portugal: 9 dígitos (2, 3 ou 9 à frente); outros países: 7 a 14 dígitos
+function phoneOk(cc, num) {
+  const d = String(num || "").replace(/[\s.-]/g, "");
+  if (!DIAL[cc] || !/^\d+$/.test(d)) return false;
+  return cc === "PT" ? /^[239]\d{8}$/.test(d) : d.length >= 7 && d.length <= 14;
+}
+
 function validateTeam() {
   const b = state.buyer;
   if (!inv && type().team_size > 1 && !teamNameOk(b.team_name)) return [["team_name"], "team_name"];
@@ -432,7 +439,7 @@ function validate(part = "all") {
   if (!b.last_name) bad.push("last_name");
   if (!inv) {
     if (!EMAIL.test(b.email)) bad.push("email");
-    if (!DIAL[b.phone_cc] || !/^[0-9][0-9 ]{5,14}$/.test(b.phone)) bad.push("phone");
+    if (!phoneOk(b.phone_cc, b.phone)) bad.push("phone");
     if (b.street.length < 3) bad.push("street");
     if (b.postal_code.length < 2) bad.push("postal_code");
     if (!b.city) bad.push("city");
@@ -440,7 +447,7 @@ function validate(part = "all") {
   if (pickGender() && !["male", "female"].includes(b.gender)) bad.push("gender");
   if (part === "all" && !inv && type().team_size > 1 && !teamNameOk(b.team_name)) return [["team_name"], "team_name"];
   if (b.em_name.length < 2) bad.push("em_name");
-  if (!DIAL[b.em_cc] || !/^[0-9][0-9 ]{5,14}$/.test(b.em_num)) bad.push("em_phone");
+  if (!phoneOk(b.em_cc, b.em_num)) bad.push("em_phone");
   if (bad.length) return [bad, "required"];
   const digits = (s) => String(s || "").replace(/\D/g, ""), norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   const myPhone = inv ? "" : digits("+" + DIAL[b.phone_cc] + b.phone);
