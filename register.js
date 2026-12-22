@@ -22,7 +22,7 @@ const PDFJS = new URL("vendor/pdfjs/", import.meta.url).href;
 const S = {
   en: {
     when: "April 10th 2027 · Lisbon", s1: "Select tickets", s2: "Details", s3: "Payment", remaining: "Remaining time",
-    pick: "How are you running?", one: "1 runner", team: "Team of {n}", perTeam: "per team", perAthlete: "per athlete · VAT incl.", ticketsLine: "{n} tickets", soldout: "Sold out",
+    pick: "How are you running?", incl: "Includes insurance + race kit", inclTip: "The price includes the sports accident insurance and the athlete's race kit.", one: "1 runner", team: "Team of {n}", perTeam: "per team", perAthlete: "per athlete · VAT incl.", ticketsLine: "{n} tickets", soldout: "Sold out",
     division: "Category", men: "Men", women: "Women", mixed: "Mixed", howMany: "Women in the team: {w} · Men: {m}",
     cont: "Continue", loading: "Loading…",
     yours: "Your details", nameL: "Name", first: "First name", last: "Last name", emailL: "Your email address", email: "Email address",
@@ -71,7 +71,7 @@ const S = {
   },
   pt: {
     when: "10 de abril de 2027 · Lisboa", s1: "Bilhetes", s2: "Dados", s3: "Pagamento", remaining: "Tempo restante",
-    pick: "Como vais correr?", one: "1 atleta", team: "Equipa de {n}", perTeam: "por equipa", perAthlete: "por atleta · IVA incl.", ticketsLine: "{n} bilhetes", soldout: "Esgotado",
+    pick: "Como vais correr?", incl: "Inclui seguro + race kit", inclTip: "O preço inclui o seguro de acidentes desportivos e o race kit do atleta.", one: "1 atleta", team: "Equipa de {n}", perTeam: "por equipa", perAthlete: "por atleta · IVA incl.", ticketsLine: "{n} bilhetes", soldout: "Esgotado",
     division: "Escalão", men: "Masculino", women: "Feminino", mixed: "Misto", howMany: "Mulheres na equipa: {w} · Homens: {m}",
     cont: "Continuar", loading: "A carregar…",
     yours: "Os teus dados", nameL: "Nome", first: "Nome", last: "Apelido", emailL: "O teu email", email: "Email",
@@ -272,7 +272,7 @@ function viewSelect() {
     return `<button type="button" class="cat${cur && cur.code === x.code ? " on" : ""}" data-act="type" data-v="${x.code}"${out ? " disabled" : ""}>
       <span class="cat-n"><i>.</i>${NAMES[x.code] || esc(x.code)}</span>
       <span class="cat-s">${x.team_size === 1 ? t("one") : t("team", { n: x.team_size })}</span>
-      <span class="cat-p">${out ? t("soldout") : `${each}<small>${t("perAthlete")}</small>`}</span></button>`;
+      <span class="cat-p">${out ? t("soldout") : `${each}<small>${t("perAthlete")}</small><small class="incl">${t("incl")} <i class="tip" tabindex="0" role="img" aria-label="${esc(t("inclTip"))}" data-tip="${esc(t("inclTip"))}">i</i></small>`}</span></button>`;
   }).join("");
   let div = "";
   return `<h1 style="font-size:clamp(26px,3.8vw,38px)">${t("pick")}</h1><div class="cats">${cats}</div>${div}${msg()}
