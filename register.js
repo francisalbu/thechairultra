@@ -272,7 +272,7 @@ function viewSelect() {
     return `<button type="button" class="cat${cur && cur.code === x.code ? " on" : ""}" data-act="type" data-v="${x.code}"${out ? " disabled" : ""}>
       <span class="cat-n"><i>.</i>${NAMES[x.code] || esc(x.code)}</span>
       <span class="cat-s">${x.team_size === 1 ? t("one") : t("team", { n: x.team_size })}</span>
-      <span class="cat-p">${out ? t("soldout") : `${each}<small>${t("perAthlete")}</small><small class="incl">${t("incl")} <i class="tip" tabindex="0" role="img" aria-label="${esc(t("inclTip"))}" data-tip="${esc(t("inclTip"))}">i</i></small>`}</span></button>`;
+      <span class="cat-p">${out ? t("soldout") : `${each}<small>${t("perAthlete")}</small>`}</span></button>`;
   }).join("");
   let div = "";
   return `<h1 style="font-size:clamp(26px,3.8vw,38px)">${t("pick")}</h1><p class="sub">${t("pickSub")}</p><div class="cats">${cats}</div>${div}${msg()}
@@ -349,7 +349,8 @@ function viewSide() {
     <div class="ev" style="padding-top:0"><b>.${NAMES[cur.code]}</b></div>
     <div class="vat"><div><span>${t("subtotal")} · ${t("ticketsLine", { n: cur.team_size })}</span><span>${money(price - fee - vat)}</span></div><div><span>${t("vat", { n: VAT })}</span><span>${money(vat)}</span></div></div>
     <div class="fee"><span>${t("fee")}</span><span>${money(fee)}</span></div>
-    <div class="ln tot"><span>${t("total")}<small>${t("inclTax")}</small></span><b>${money(total)}</b></div>`;
+    <div class="ln tot"><span>${t("total")}<small>${t("inclTax")}</small></span><b>${money(total)}</b></div>
+    <p class="incl-n">${t("incl")} <i class="tip" tabindex="0" role="img" aria-label="${esc(t("inclTip"))}" data-tip="${esc(t("inclTip"))}">i</i></p>`;
 }
 
 const msg = () => (state.error ? `<p class="msg" role="alert">${t("e_" + state.error)}</p>` : "");
