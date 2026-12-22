@@ -19,6 +19,9 @@ const MAIL_FROM = Deno.env.get("MAIL_FROM") ?? "The Chair Ultra <hello@thechairu
 const MAIL_BCC = Deno.env.get("MAIL_BCC"); // opcional: cópia de cada confirmação
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NAMES: Record<string, string> = { solo: ".solo", duo: ".duos", crew4: ".crews" };
+// Onde vive a página de inscrição (os links dos convites apontam para o site onde a compra foi feita).
+const SITE = "https://waitlist.thechairultra.com";
+const ORIGINS = [/^https:\/\/waitlist\.thechairultra\.com$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/, /^https:\/\/thechairultra[a-z0-9-]*\.vercel\.app$/];
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -37,6 +40,12 @@ const COPY = {
     refText: (t: string) => `The last place in ${t} was taken before your payment went through, so we couldn't confirm your registration. You've been refunded in full; it can take a few days to show on your statement.`,
     refFoot: "Questions? Just reply to this email.",
     men: "Men", women: "Women", mixed: "Mixed",
+    pending: "to complete", teamNote: "Your teammates got an email with a personal link to fill in their details and accept the waiver. Your team is complete once they all do. They have 72 hours: if the team isn't complete by then, the place is released and your payment is refunded.",
+    invSubject: "Complete your registration — thechair.24",
+    invTitle: "You're on the team.",
+    invText: (cap: string, t: string) => `${cap || "Your team captain"} registered you in a ${t} team for thechair.24, on April 10th 2027, in Lisbon. To complete your entry, fill in your details, add an emergency contact and accept the event waiver. You have 72 hours: after that, the link stops working and the team loses its place.`,
+    invBtn: "Complete my registration",
+    invFoot: "This link is personal: don't share it. If you weren't expecting this email, just ignore it or reply to let us know.",
   },
   pt: {
     okSubject: "Estás dentro — thechair.24",
@@ -49,6 +58,12 @@ const COPY = {
     refText: (t: string) => `A última vaga em ${t} foi ocupada antes de o teu pagamento ser concluído, por isso não conseguimos confirmar a tua inscrição. Foste reembolsado na totalidade; pode demorar alguns dias a aparecer no extrato.`,
     refFoot: "Dúvidas? Responde a este email.",
     men: "Masculino", women: "Feminino", mixed: "Misto",
+    pending: "por completar", teamNote: "Os teus colegas receberam um email com um link pessoal para preencherem os dados e aceitarem o termo de responsabilidade. A equipa fica completa quando todos o fizerem. Têm 72 horas: se a equipa não estiver completa até lá, o lugar é libertado e o pagamento é reembolsado.",
+    invSubject: "Completa a tua inscrição — thechair.24",
+    invTitle: "Estás na equipa.",
+    invText: (cap: string, t: string) => `${cap || "O capitão da tua equipa"} inscreveu-te numa equipa ${t} do thechair.24, a 10 de abril de 2027, em Lisboa. Para completares a inscrição, preenche os teus dados, indica um contacto de emergência e aceita o termo de responsabilidade. Tens 72 horas: depois disso o link deixa de funcionar e a equipa perde o lugar.`,
+    invBtn: "Completar a minha inscrição",
+    invFoot: "Este link é pessoal: não o partilhes. Se não estavas à espera deste email, ignora-o ou responde a avisar.",
   },
 } as const;
 
@@ -75,23 +90,24 @@ async function sendEmail(regId: string, kind: "confirmed" | "refunded") {
   let subject: string, html: string, text: string;
 
   if (kind === "confirmed") {
-    const { data: aths } = await supabase.from("registration_athletes").select("first_name, last_name, position").eq("registration_id", regId).order("position");
-    const names = (aths ?? []).map((a) => `${a.first_name} ${a.last_name}`);
-    const division = r.women === 0 ? c.men : r.men === 0 ? c.women : c.mixed;
+    const { data: aths } = await supabase.from("registration_athletes").select("first_name, last_name, email, position").eq("registration_id", regId).order("position");
+    const names = (aths ?? []).map((a) => (a.first_name ? `${a.first_name} ${a.last_name}` : `${a.email} (${c.pending})`));
+    const lead = names.length > 1 ? `${c.okText} ${c.teamNote}` : c.okText;
+    const division = (aths ?? []).some((a: { first_name: string | null }) => !a.first_name) ? "" : r.women === 0 ? c.men : r.men === 0 ? c.women : c.mixed;
     const amount = money(r.amount_paid_cents ?? r.price_cents);
     const receipt = typeof r.receipt_url === "string" && r.receipt_url.startsWith("https://") ? r.receipt_url : null;
     const row = "padding:13px 0;border-top:1px solid #262626;font-size:14px;";
     const label = "color:#8a8984;letter-spacing:.12em;text-transform:uppercase;font-size:11px;vertical-align:top;";
     subject = c.okSubject;
     html = shell(esc(c.okTitle(r.buyer_first_name ?? "")), `
-    <p style="margin:0 0 28px;font-size:16px;line-height:1.7;color:#c9c8c3">${c.okText}</p>
+    <p style="margin:0 0 28px;font-size:16px;line-height:1.7;color:#c9c8c3">${lead}</p>
     <table style="width:100%;border-collapse:collapse;border-bottom:1px solid #262626">
-      <tr><td style="${row}${label}">${c.entry}</td><td style="${row}text-align:right;color:#f1f0ea">${esc(type)} · ${division}</td></tr>
+      <tr><td style="${row}${label}">${c.entry}</td><td style="${row}text-align:right;color:#f1f0ea">${esc(type)}${division ? " · " + division : ""}</td></tr>
       <tr><td style="${row}${label}">${c.athletes}</td><td style="${row}text-align:right;color:#f1f0ea">${names.map(esc).join("<br />")}</td></tr>
       <tr><td style="${row}${label}">${c.paid}</td><td style="${row}text-align:right;color:#f1f0ea">${amount}</td></tr>
     </table>
     ${receipt ? `<p style="margin:24px 0 0;font-size:14px"><a href="${esc(receipt)}" style="color:#ebff00;text-decoration:none">${c.receipt} →</a></p>` : ""}`, c.okFoot);
-    text = `${c.okTitle(r.buyer_first_name ?? "")}\n\n${c.okText}\n\n${c.entry}: ${type} · ${division}\n${c.athletes}: ${names.join(", ")}\n${c.paid}: ${amount}\n${receipt ? c.receipt + ": " + receipt + "\n" : ""}\n${c.okFoot}`;
+    text = `${c.okTitle(r.buyer_first_name ?? "")}\n\n${lead}\n\n${c.entry}: ${type}${division ? " · " + division : ""}\n${c.athletes}: ${names.join(", ")}\n${c.paid}: ${amount}\n${receipt ? c.receipt + ": " + receipt + "\n" : ""}\n${c.okFoot}`;
   } else {
     subject = c.refSubject;
     html = shell(c.refTitle, `<p style="margin:0;font-size:16px;line-height:1.7;color:#c9c8c3">${esc(c.refText(type))}</p>`, c.refFoot);
@@ -105,6 +121,33 @@ async function sendEmail(regId: string, kind: "confirmed" | "refunded") {
   });
   if (!res.ok) { console.error("Resend error", res.status, await res.text()); return; }
   if (kind === "confirmed") await supabase.from("registrations").update({ confirmation_sent_at: new Date().toISOString() }).eq("id", regId);
+}
+
+// ---------- Convites: cada colega de equipa preenche os seus dados e assina por si ----------
+async function sendInvites(regId: string, site?: string | null) {
+  if (!RESEND_KEY) { console.warn("RESEND_API_KEY em falta — convites não enviados"); return; }
+  const base = site && ORIGINS.some((r) => r.test(site)) ? site : SITE;
+  const { data: r } = await supabase.from("registrations").select("lang, ticket_type").eq("id", regId).maybeSingle();
+  if (!r) return;
+  const { data: cap } = await supabase.from("registration_athletes").select("first_name, last_name").eq("registration_id", regId).eq("position", 1).maybeSingle();
+  const { data: pend } = await supabase.from("registration_athletes").select("id, email, invite_token")
+    .eq("registration_id", regId).is("signed_at", null).is("invited_at", null).not("invite_token", "is", null).order("position");
+  const c = COPY[r.lang === "pt" ? "pt" : "en"];
+  const type = NAMES[r.ticket_type] ?? r.ticket_type;
+  const captain = [cap?.first_name, cap?.last_name].filter(Boolean).join(" ");
+  for (const a of pend ?? []) {
+    const link = `${base}/register.html?invite=${a.invite_token}`;
+    const body = c.invText(captain, type);
+    const html = shell(c.invTitle, `<p style="margin:0 0 28px;font-size:16px;line-height:1.7;color:#c9c8c3">${esc(body)}</p>
+    <p style="margin:0"><a href="${esc(link)}" style="display:inline-block;background:#ebff00;color:#000;font-weight:700;font-size:14px;text-decoration:none;padding:16px 26px;border-radius:999px">${c.invBtn} →</a></p>`, c.invFoot);
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: MAIL_FROM, to: [a.email], reply_to: "hello@thechairultra.com", subject: c.invSubject, html, text: `${c.invTitle}\n\n${body}\n\n${c.invBtn}: ${link}\n\n${c.invFoot}` }),
+    });
+    if (!res.ok) { console.error("Resend error (invite)", res.status, await res.text()); continue; }
+    await supabase.from("registration_athletes").update({ invited_at: new Date().toISOString() }).eq("id", a.id);
+  }
 }
 
 // ---------- Pagamento concluído ----------
@@ -133,6 +176,7 @@ async function onPaid(s: Stripe.Checkout.Session, livemode: boolean) {
 
   if (data.result === "paid") {
     await sendEmail(regId, "confirmed");
+    await sendInvites(regId, s.metadata?.site);
   } else if (data.result === "no_place" || data.result === "duplicate") {
     if (!piId) throw new Error(`${data.result}: no payment intent to refund (session ${s.id})`);
     await stripe.refunds.create({ payment_intent: piId, ...(data.result === "duplicate" ? { reason: "duplicate" as const } : {}) }, { idempotencyKey: "refund-" + piId });

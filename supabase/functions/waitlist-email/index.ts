@@ -29,15 +29,15 @@ const IMG_BASE = "https://exxqaluncgpzbopeikdh.supabase.co/storage/v1/object/pub
 const COPY = {
   en: {
     subject: "Welcome to the new era of endurance races",
-    img: `${IMG_BASE}/waitlist-v4.png`,
+    img: `${IMG_BASE}/waitlist-v6.png`,
     preheader: "You're on the waitlist for thechair.24 — Lisbon, April 10th 2027.",
-    alt: "Welcome to the new era of endurance races. Thank you for joining the waitlist for thechair.24, taking place in Lisbon on April 10th 2027. You'll be notified 24 hours early when registrations open, giving you the chance to sign up for the race before anyone else. Get ready to redefine your distance. The Chair Ultra",
+    alt: "Welcome to the new era of endurance races. Thank you for joining the waitlist for thechair.24, taking place in Lisbon on April 10th 2027, at Parque do Papa Francisco. Registrations open to the general public on December 27th at 10am (Lisbon time), but you'll get access 24 hours early, on December 26th at 10am. Get ready to redefine your distance. The Chair Ultra",
     footer: `You're receiving this email because you joined the thechair.24 waitlist at <a href="${SITE}" style="color:#8a8984;">thechairultra.com</a>.<br />Questions? Just reply to this email. To unsubscribe, reply with "unsubscribe".<br />The Chair Ultra · Lisbon, Portugal`,
     text: `WELCOME TO THE NEW ERA OF ENDURANCE RACES
 
-Thank you for joining the waitlist for thechair.24, taking place in Lisbon on April 10th 2027.
+Thank you for joining the waitlist for thechair.24, taking place in Lisbon on April 10th 2027, at Parque do Papa Francisco.
 
-You’ll be notified 24 hours early when registrations open, giving you the chance to sign up for the race before anyone else.
+Registrations open to the general public on December 27th at 10am (Lisbon time), but you’ll get access 24 hours early, on December 26th at 10am.
 
 Get ready to redefine your distance.
 
@@ -48,15 +48,15 @@ You're receiving this email because you joined the thechair.24 waitlist. To unsu
   },
   pt: {
     subject: "Bem-vindo à nova era das provas de resistência",
-    img: `${IMG_BASE}/waitlist-pt-v4.png`,
+    img: `${IMG_BASE}/waitlist-pt-v6.png`,
     preheader: "Estás na waitlist do thechair.24 — Lisboa, 10 de abril de 2027.",
-    alt: "Bem-vindo à nova era das provas de resistência. Obrigado por te juntares à waitlist do thechair.24, que vai acontecer em Lisboa no dia 10 de abril de 2027. Vais ser avisado 24 horas antes da abertura das inscrições, para te poderes inscrever na prova antes de toda a gente. Prepara-te para redefinir a tua distância. The Chair Ultra",
+    alt: "Bem-vindo à nova era das provas de resistência. Obrigado por te juntares à waitlist do thechair.24, que vai acontecer em Lisboa no dia 10 de abril de 2027, no Parque do Papa Francisco. As inscrições vão abrir ao público geral no dia 27 de dezembro às 10h (hora de Lisboa), mas tu vais receber acesso 24 horas antes, ou seja, no dia 26 de dezembro às 10h. Prepara-te para redefinir a tua distância. The Chair Ultra",
     footer: `Recebeste este e-mail porque te juntaste à waitlist do thechair.24 em <a href="${SITE}" style="color:#8a8984;">thechairultra.com</a>.<br />Dúvidas? Responde a este e-mail. Para deixares de receber, responde com "cancelar".<br />The Chair Ultra · Lisboa, Portugal`,
     text: `BEM-VINDO À NOVA ERA DAS PROVAS DE RESISTÊNCIA
 
-Obrigado por te juntares à waitlist do thechair.24, que vai acontecer em Lisboa no dia 10 de abril de 2027.
+Obrigado por te juntares à waitlist do thechair.24, que vai acontecer em Lisboa no dia 10 de abril de 2027, no Parque do Papa Francisco.
 
-Vais ser avisado 24 horas antes da abertura das inscrições, para te poderes inscrever na prova antes de toda a gente.
+As inscrições vão abrir ao público geral no dia 27 de dezembro às 10h (hora de Lisboa), mas tu vais receber acesso 24 horas antes, ou seja, no dia 26 de dezembro às 10h.
 
 Prepara-te para redefinir a tua distância.
 

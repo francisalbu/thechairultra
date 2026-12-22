@@ -60,6 +60,9 @@
     .side .ln { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); font-size: 15px; }
     .side .ln small { display: block; margin-top: 3px; font-size: 12px; color: var(--mute); }
     .side .ln b { font-weight: 700; white-space: nowrap; }
+    .side .vat { display: grid; gap: 6px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--bone); }
+    .side .vat div { display: flex; justify-content: space-between; gap: 16px; }
+    .side .fee { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--mute); }
     .side .tot { font-weight: 800; font-size: 18px; padding-bottom: 0; }
     .side .tot b { font-weight: 800; font-size: 22px; }
 
@@ -112,6 +115,8 @@
     .tog b { font-weight: 700; font-size: 15px; }
     .tog span.d { grid-column: 2; font-size: 13px; line-height: 1.5; color: var(--mute); }
     .tog.bad b { color: var(--err); }
+    .tks + .tog, .docbox + .tog { margin-top: 10px; border-top: 0; }
+    .tog:has(input:disabled) { opacity: .45; cursor: not-allowed; }
 
     /* bilhetes a personalizar */
     .tks { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
@@ -137,8 +142,12 @@
     .msg { margin-top: 18px; font-size: 14px; line-height: 1.5; color: var(--err); }
     .note { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; font-size: 14px; line-height: 1.55; color: var(--mute); }
     .note b { color: var(--bone); }
-    .co { margin-top: 22px; min-height: 420px; border-radius: 16px; overflow: hidden; background: #fff; }
-    .co > p { padding: 60px 16px; text-align: center; font-size: 14px; color: #000; }
+    .co { margin-top: 22px; min-height: 420px; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #0d0d0d 0%, #090909 100%); border: 1px solid #222; box-shadow: 0 18px 50px rgba(0,0,0,.45); padding: 12px; }
+    .co > p { padding: 60px 16px; text-align: center; font-size: 14px; color: var(--mute); }
+    .co iframe { border-radius: 12px; }
+    .pay-go { margin-top: 14px; background: var(--volt); color: #000; }
+    .pay-go:disabled { opacity: .5; }
+    .secure { margin-top: 12px; font-size: 12px; color: var(--mute); text-align: center; }
     .sum { border: 1px solid var(--line); border-radius: 18px; padding: 6px 22px; }
     .sum div { display: flex; justify-content: space-between; gap: 20px; padding: 15px 0; border-top: 1px solid var(--line); font-size: 15px; }
     .sum div:first-child { border-top: 0; }
@@ -217,7 +226,6 @@
     <main><div id="app" aria-live="polite"></div><div id="ts" class="ts" hidden></div></main>
     <aside class="side" id="side" hidden></aside>
   </div>
-  <dialog id="perso" aria-labelledby="perso-t"></dialog>
   <dialog id="doc" class="dlg-doc" aria-labelledby="doc-t"></dialog>
   <script type="module" src="register.js"></script>
 </body>
