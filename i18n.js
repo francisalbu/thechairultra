@@ -66,7 +66,8 @@
 
     // FAQ
     "Questions.": "Perguntas.",
-    "Still have questions? Check our <a href=\"/rules/en\">official race guide</a>.": "Ainda tens dúvidas? Consulta o nosso <a href=\"/rules\">guia oficial da corrida</a>.",
+    "Still have questions? Check our <a href=\"/rules/en\">Official race guide</a>.": "Ainda tens dúvidas? Consulta o nosso <a href=\"/rules\">Guia oficial da corrida</a>.",
+    "Official race guide": "Guia oficial da corrida",
     "What is a backyard ultra?": "O que é uma backyard ultra?",
     "A race format where every athlete runs the same 6.7 km loop, starting together every hour, on the hour. Miss the start and you're out. The last athlete standing wins.":
       "Um formato de corrida em que todos os atletas fazem a mesma volta de 6,7 km, partindo juntos de hora a hora. Falhas a partida e estás fora. Ganha o último atleta em pé.",
@@ -218,6 +219,7 @@
       if (s.attr) s.el.setAttribute(s.attr, v); else if (s.el.innerHTML !== v) s.el.innerHTML = v;
     });
     document.documentElement.lang = lang;
+    document.querySelectorAll("a[data-rules]").forEach(function (a) { a.setAttribute("href", lang === "pt" ? "/rules" : "/rules/en"); });
     document.querySelectorAll(".lang-sw button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === lang); });
     try { localStorage.setItem("lang", lang); } catch (e) {}
     window.LANG = lang;
