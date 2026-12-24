@@ -724,6 +724,8 @@
     .faq summary::-webkit-details-marker { display: none; }
     .faq summary::after { content: "+"; font-size: 26px; font-weight: 400; color: #ebff00; transition: transform .3s var(--ease); flex: none; }
     .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq .faq-more { margin-top: 36px; font-size: 16px; color: rgba(241,240,234,.78); }
+    .faq .faq-more a { color: #ebff00; text-decoration: underline; text-underline-offset: 3px; }
     .faq details p { padding: 0 0 22px; max-width: 70ch; font-size: 15px; line-height: 1.6; color: rgba(241,240,234,.78); }
 
     /* ===== FORMAT PAGES ===== */
@@ -1140,6 +1142,7 @@ html.booting,html.booting body{overflow:hidden}
       <details class="rv"><summary>Is there a minimum number of loops?</summary><p>Yes, for teams. In duos, each runner must complete at least 6 loops (40.2 km). In crews, each runner must complete at least 3 loops (20.1 km). If a team reaches the 24th hour with a runner who hasn't completed the minimum loops, the team is disqualified.</p></details>
       <details class="rv"><summary>How do I sign up?</summary><p>Registration opens soon. Follow <span class="hq-tag">@thechairultra</span> and join the waitlist to be the first to know.</p></details>
       <details class="rv"><summary>What happens if more than one runner completes the 24 hours?</summary><p>There's a 25th loop. The first to finish it wins <span class="wm" aria-label="thechair.24">thechair<em>.24</em></span>.</p></details>
+      <p class="faq-more rv">Still have questions? Check our <a href="/rules/en">official race guide</a>.</p>
     </div>
   </section>
 
