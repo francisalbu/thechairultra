@@ -618,7 +618,8 @@ function queueMount() {
     const loaded = await co.loadActions();
     if (!loaded || loaded.type !== "success" || !loaded.actions) throw new Error("checkout-load-actions");
 
-    const el = co.createPaymentElement({ layout: "accordion" });
+    // acordeão sempre aberto e sem espaçamento animado: a altura não salta quando se muda de método
+    const el = co.createPaymentElement({ layout: { type: "accordion", defaultCollapsed: false, radios: false, spacedAccordionItems: false } });
     if (el?.on) {
       el.on("loaderror", (ev) => { throw new Error((ev && ev.error && ev.error.message) || "payment-element-loaderror"); });
     }

@@ -214,6 +214,37 @@
       .tk { flex-wrap: wrap; }
       .tk .pill { width: 100%; }
     }
+
+    /* ===== Estabilidade e fluidez (sobretudo mobile / iOS) ===== */
+    html { overflow-anchor: none; scroll-behavior: auto; }
+    body { overflow-x: clip; }
+    /* o tempo restante não muda de largura a cada segundo */
+    .timer { min-width: 92px; }
+    .timer b { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; white-space: nowrap; }
+    /* a caixa do pagamento tem altura reservada e não anima: o formulário da Stripe não empurra a página */
+    .co { contain: layout style; transition: none; min-height: 440px; }
+    .co iframe { max-width: 100%; }
+    @media (max-width: 900px) {
+      /* blur no cabeçalho + scroll sobre um iframe faz a página tremer no iOS */
+      .top { -webkit-backdrop-filter: none; backdrop-filter: none; background: #000; transform: translateZ(0); }
+      .steps { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+      .steps::-webkit-scrollbar { display: none; }
+      .wrap { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 560px) {
+      .top-in { padding: 12px 16px; }
+      .brand img { height: 28px; }
+      .wrap { padding-left: 16px; padding-right: 16px; }
+      .co { padding: 8px; min-height: 400px; border-radius: 14px; box-shadow: none; }
+      .side { padding: 14px 16px; border-radius: 16px; }
+      /* resumo da compra mais curto: só o comprador, para o pagamento ficar logo à vista */
+      .sum { padding: 2px 16px; }
+      .sum div { padding: 11px 0; font-size: 14px; }
+      .sum div:nth-child(n+2) { display: none; }
+      /* botão de pagar sempre à vista, fixo em baixo */
+      .pay-go { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 6; margin-top: 12px; padding: 17px 20px; box-shadow: 0 -10px 24px rgba(0,0,0,.85), 0 6px 22px rgba(0,0,0,.6); }
+      .pay-go:active { transform: scale(.99); }
+    }
   </style>
 </head>
 <body>
