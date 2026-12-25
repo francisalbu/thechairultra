@@ -10,7 +10,7 @@
 import Stripe from "https://esm.sh/stripe@16?target=denonext";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const stripe = new Stripe(Deno.env.get("REG_STRIPE_SECRET_KEY")!, { apiVersion: "2024-06-20" });
+const stripe = new Stripe((Deno.env.get("STRIPE_SECRET_KEY") ?? Deno.env.get("REG_STRIPE_SECRET_KEY"))!, { apiVersion: "2024-06-20" });
 const WEBHOOK_SECRET = Deno.env.get("REG_STRIPE_WEBHOOK_SECRET")!;
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
