@@ -201,11 +201,21 @@
     .doc-f div { display: flex; gap: 10px; margin-left: auto; }
     .doc-f .go, .doc-f .ghost { width: auto; margin: 0; padding: 13px 20px; font-size: 13px; }
 
+    .side-t { display: none; }
     @media (max-width: 900px) {
       .wrap.two { grid-template-columns: minmax(0, 1fr); }
-      .side { position: static; order: -1; padding: 18px 20px; }
-      .side h2 { display: none; }
       main { max-width: none; }
+      /* resumo estilo checkout: barra fixa em baixo, abre ao toque */
+      .side { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 20; order: 0; border-radius: 18px 18px 0 0; border-width: 1px 0 0; padding: 0 20px env(safe-area-inset-bottom); background: #0b0b0b; box-shadow: 0 -12px 30px rgba(0,0,0,.7); max-height: 80vh; overflow-y: auto; }
+      .side h2 { display: none; }
+      .side .side-t { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 0; background: none; border: 0; color: var(--bone); font: inherit; text-align: left; cursor: pointer; }
+      .side .side-t span { flex: 1; font-weight: 800; font-size: 16px; }
+      .side .side-t small { display: block; font-weight: 400; font-size: 12px; color: var(--mute); margin-top: 2px; }
+      .side .side-t b { font-size: 20px; font-weight: 800; }
+      .side .side-t i { font-style: normal; transition: transform .2s; }
+      .side.open .side-t i { transform: rotate(180deg); }
+      .side:not(.open) > :not(.side-t) { display: none; }
+      .side[data-step="payment"], .side[data-step="confirming"], .side[data-step="done"] { display: none; }
     }
     @media (max-width: 560px) {
       .row, .row.pc { grid-template-columns: 1fr; gap: 0; }
@@ -236,7 +246,7 @@
       .brand img { height: 28px; }
       .wrap { padding-left: 16px; padding-right: 16px; }
       .co { padding: 8px; min-height: 400px; border-radius: 14px; box-shadow: none; }
-      .side { padding: 14px 16px; border-radius: 16px; }
+      .side { padding-left: 16px; padding-right: 16px; }
       /* resumo da compra mais curto: só o comprador, para o pagamento ficar logo à vista */
       .sum { padding: 2px 16px; }
       .sum div { padding: 11px 0; font-size: 14px; }

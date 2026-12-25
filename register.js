@@ -344,7 +344,8 @@ function viewSide() {
   const fee = feeOf(price);
   const total = price;
   const vat = Math.round((price - fee) * VAT / (100 + VAT)); // IVA só do preço do bilhete
-  return `<h2>${t("overview")}</h2>
+  return `<button type="button" class="side-t" aria-expanded="false"><span>${t("total")}<small>.${NAMES[cur.code]} · ${t("inclTax")}</small></span><b>${money(total)}</b><i aria-hidden="true">⌃</i></button>
+    <h2>${t("overview")}</h2>
     <div class="ev"><b><img src="/media/logo-24.png" alt="thechair.24" /></b><span>${t("when")}</span></div>
     <div class="ev" style="padding-top:0"><b>.${NAMES[cur.code]}</b></div>
     <div class="vat"><div><span>${t("subtotal")} · ${t("ticketsLine", { n: cur.team_size })}</span><span>${money(price - fee - vat)}</span></div><div><span>${t("vat", { n: VAT })}</span><span>${money(vat)}</span></div></div>
@@ -352,6 +353,12 @@ function viewSide() {
     <div class="ln tot"><span>${t("total")}<small>${t("inclTax")}</small></span><b>${money(total)}</b></div>
     <p class="incl-n">${t("incl")}</p>`;
 }
+
+side.addEventListener("click", (e) => {
+  if (!e.target.closest(".side-t")) return;
+  const o = side.classList.toggle("open");
+  side.querySelector(".side-t").setAttribute("aria-expanded", o);
+});
 
 const msg = () => (state.error ? `<p class="msg" role="alert">${t("e_" + state.error)}</p>` : "");
 const simple = (title, text, act, label) => `<h1>${t(title)}</h1>${text ? `<p class="sub">${t(text)}</p>` : ""}${act ? `<button type="button" class="go" data-act="${act}">${t(label)}</button>` : ""}`;
@@ -384,6 +391,7 @@ function render() {
   const showSide = (["details", "team", "payment", "confirming", "done", "slow"].includes(state.step) || (state.step === "select" && !!type())) && !!type();
   side.hidden = !showSide;
   document.getElementById("wrap").classList.toggle("two", showSide);
+  side.dataset.step = state.step;
   if (showSide) side.innerHTML = viewSide();
   paintDocbox();
   if (state.step === "payment" && pay && pay.client_secret) queueMount();
