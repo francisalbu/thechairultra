@@ -68,6 +68,14 @@ Deno.serve(async (req) => {
     const active = await stripe.prices.list({ product: prodId, active: true, currency: "eur", type: "one_time", limit: 20 });
     const price = active.data.sort((a, b) => b.created - a.created)[0] ?? basePrice;
     const tax_rates = TAX_RATE ? [TAX_RATE] : undefined;
+    // IVA tem de ser a taxa de 23 % *incluída* no preço; se estiver como "exclusiva" a Stripe somava 23 % ao preço.
+    if (TAX_RATE) {
+      const tr = await stripe.taxRates.retrieve(TAX_RATE);
+      if (!tr.inclusive || !tr.active || Number(tr.percentage) !== 23) {
+        console.error("REG_TAX_RATE tem de ser 23 % incluída e ativa", { inclusive: tr.inclusive, active: tr.active, pct: tr.percentage });
+        return json({ ok: false, error: "config" }, 500);
+      }
+    }
     // O preço do Stripe manda: se a reserva tinha outro valor, alinha-a antes de cobrar.
     if (price.currency === "eur" && price.unit_amount != null && price.unit_amount !== reg.price_cents) {
       const { error: pe } = await supabase.from("registrations").update({ price_cents: price.unit_amount }).eq("id", reg.id);
@@ -85,6 +93,7 @@ Deno.serve(async (req) => {
       ui_mode: "elements",
       mode: "payment",
       line_items: [item],
+      automatic_tax: { enabled: false }, // o IVA vem só da taxa fixa REG_TAX_RATE (incluída no preço)
       customer_email: reg.email,
       client_reference_id: reg.id,
       metadata: { registration_id: reg.id, ticket_type: reg.ticket_type, site: base },
@@ -93,6 +102,13 @@ Deno.serve(async (req) => {
       return_url: `${base}/register.html?paid={CHECKOUT_SESSION_ID}`,
       expires_at: Math.floor(Date.now() / 1000) + 31 * 60, // mínimo que a Stripe aceita; o lugar é gerido pela nossa reserva
     });
+
+    // Segurança: o total cobrado tem de ser exatamente o preço (IVA e taxa já incluídos). Se não for, não deixa pagar.
+    if (price.unit_amount != null && session.amount_total !== price.unit_amount) {
+      console.error("total diferente do preço", { total: session.amount_total, price: price.unit_amount });
+      await stripe.checkout.sessions.expire(session.id).catch(() => {});
+      return json({ ok: false, error: "config" }, 500);
+    }
 
     const { error: upErr } = await supabase.from("registrations").update({ stripe_session_id: session.id }).eq("id", reg.id);
     if (upErr) console.error("store session id", upErr);
