@@ -116,6 +116,6 @@ Deno.serve(async (req) => {
     return json({ ok: true, client_secret: session.client_secret, publishable_key: PUBLISHABLE_KEY });
   } catch (e) {
     console.error("stripe", e);
-    return json({ ok: false, error: "stripe" }, 502);
+    return json({ ok: false, error: "stripe", detail: String((e as Error).message ?? e) }, 502);
   }
 });
