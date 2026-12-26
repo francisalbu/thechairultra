@@ -458,10 +458,10 @@
     .portal-rings svg { position: absolute; left: 50%; top: 50%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; overflow: visible; pointer-events: none; }
     .portal-rings circle { transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
     .portal-glow { position: absolute; left: 50%; top: 50%; width: 70vmax; height: 70vmax; margin: -35vmax 0 0 -35vmax; border-radius: 50%; pointer-events: none; opacity: 0; will-change: transform, opacity; background: radial-gradient(circle, rgba(235,255,0,.55) 0%, rgba(235,255,0,.12) 35%, rgba(235,255,0,0) 62%); }
-    .portal-bg { position: absolute; top: 0; left: -6%; width: 112%; height: 100%; object-fit: cover; display: block; will-change: transform; animation: pbA 14s ease-in-out infinite alternate; }
-    .portal-bg.ghost { filter: blur(9px); opacity: .55; mix-blend-mode: screen; animation: pbB 9s ease-in-out infinite alternate; }
-    @keyframes pbA { from { transform: translate3d(-3%,0,0) scale(1.04); } to { transform: translate3d(3%,0,0) scale(1.1); } }
-    @keyframes pbB { from { transform: translate3d(5%,0,0) scale(1.08); } to { transform: translate3d(-5%,0,0) scale(1.04); } }
+    .portal-bg { position: absolute; top: 0; left: -6%; width: 112%; height: 100%; object-fit: cover; display: block; will-change: transform; animation: pbA 26s cubic-bezier(.33,.02,.22,.98) infinite alternate; }
+    .portal-bg.ghost { filter: blur(8px); opacity: .42; mix-blend-mode: screen; animation: pbB 34s cubic-bezier(.33,.02,.22,.98) infinite alternate; animation-delay: -9s; }
+    @keyframes pbA { from { transform: translate3d(-1.6%, -.4%, 0) scale(1.035); } to { transform: translate3d(1.8%, .4%, 0) scale(1.085); } }
+    @keyframes pbB { from { transform: translate3d(2.2%, .3%, 0) scale(1.065); } to { transform: translate3d(-2.2%, -.3%, 0) scale(1.04); } }
     @media (prefers-reduced-motion: reduce) { .portal-bg { animation: none; } }
     .portal-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35) 50%, rgba(0,0,0,.6)); }
     .portal-title { position: relative; z-index: 1; text-align: center; font-weight: 800; text-transform: uppercase; letter-spacing: -.04em; line-height: .92; font-size: clamp(44px, 9vw, 150px); will-change: transform, opacity; }
@@ -1028,7 +1028,7 @@
       <p class="fp-date">April 10<span class="ord">th</span> 2027</p>
       <p class="fp-date fp-city">Lisbon</p>
       <div class="mod-tags"><span><i>.</i>solo</span><span><i>.</i>duos</span><span><i>.</i>crews</span></div>
-      <p class="fp-guide rv">Still have questions? Check our <a href="/rules/en">Official race guide</a>.</p>
+      <p class="fp-guide rv">Check our <a href="/rules/en">Official race guide</a>.</p>
     </div>
   </section>
 
@@ -1138,7 +1138,7 @@
         </div>
       </div>
       <p class="pick rv">Which one are you going to pick?</p>
-      <p class="race-guide rv">Still have questions? Check our <a href="/rules/en">Official race guide</a>.</p>
+      <p class="race-guide rv">Check our <a href="/rules/en">Official race guide</a>.</p>
     </div>
   </section>
 
