@@ -67,6 +67,7 @@
     // FAQ
     "Questions.": "Perguntas.",
     "Check our <a href=\"/rules/en\">Official race guide</a>.": "Consulta o nosso <a href=\"/rules\">Guia oficial da corrida</a>.",
+    "Check our": "Consulta o nosso",
     "Official race guide": "Guia oficial da corrida",
     "What is a backyard ultra?": "O que é uma backyard ultra?",
     "A race format where every athlete runs the same 6.7 km loop, starting together every hour, on the hour. Miss the start and you're out. The last athlete standing wins.":
