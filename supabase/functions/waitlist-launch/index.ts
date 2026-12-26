@@ -41,7 +41,20 @@ const COPY = {
   },
 } as const;
 
+const IMG = "https://exxqaluncgpzbopeikdh.supabase.co/storage/v1/object/public/email";
 function html(lang: Lang, link: string): string {
+  const c = COPY[lang];
+  const alt = c.p.map((x) => x.replace(/<[^>]+>/g, "")).join(" ") + " " + c.cta + ". " + c.after;
+  // corpo = imagem (o Gmail no telemóvel inverte cores de texto, nunca de imagens)
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="only dark" /><meta name="supported-color-schemes" content="dark" /><title>${c.subject}</title>
+<style>html,body{margin:0!important;padding:0!important;background:#000!important}</style></head>
+<body bgcolor="#000000" style="margin:0;padding:0;background:#000000;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000"><tr><td align="center" bgcolor="#000000" style="background:#000000;">
+<a href="${link}" style="display:block;max-width:600px;text-decoration:none;"><img src="${IMG}/launch-${lang}-v1.png" alt="${alt}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;background:#000000;color:#f1f0ea;font-family:Helvetica,Arial,sans-serif;font-size:16px;" /></a>
+</td></tr></table></body></html>`;
+}
+function htmlOld(lang: Lang, link: string): string {
   const c = COPY[lang];
   const ps = c.p.map((x) => `<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#f1f0ea;">${x}</p>`).join("");
   return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
