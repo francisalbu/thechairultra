@@ -67,6 +67,7 @@ const S = {
     e_duplicate_email: "Each athlete needs a different email address.", e_gender_mismatch: "The athletes' genders don't match the category you picked.",
     e_sold_out: "This category just sold out.", e_closed: "Registrations aren't open yet.", e_generic: "Something went wrong. Please try again.",
     e_rate_limited: "Too many attempts. Wait a few minutes and try again.", e_too_many_holds: "You already have reservations in progress. Finish one, or wait for them to expire.", e_captcha: "We couldn't confirm you're not a robot. Please try again.",
+    e_invite: "Please open the personal link we emailed you (the button in the email).", e_invite_used: "This personal link has already been used to complete a registration.",
     p_required: "Please fill in the highlighted fields.", p_terms: "Please confirm the ticket terms.", p_sign: "Please read the document to the end and sign.",
   },
   pt: {
@@ -116,6 +117,7 @@ const S = {
     e_duplicate_email: "Cada atleta precisa de um email diferente.", e_gender_mismatch: "Os géneros dos atletas não correspondem ao escalão escolhido.",
     e_sold_out: "Esta categoria acabou de esgotar.", e_closed: "As inscrições ainda não abriram.", e_generic: "Algo correu mal. Tenta outra vez.",
     e_rate_limited: "Demasiadas tentativas. Espera uns minutos e tenta outra vez.", e_too_many_holds: "Já tens reservas em curso. Termina uma, ou espera que expirem.", e_captcha: "Não conseguimos confirmar que não és um robô. Tenta outra vez.",
+    e_invite: "Abre o link pessoal que recebeste por email (o botão do email).", e_invite_used: "Este link pessoal já foi usado para concluir uma inscrição.",
     p_required: "Preenche os campos assinalados.", p_terms: "Confirma as condições do bilhete.", p_sign: "Lê o documento até ao fim e assina.",
   },
 };
@@ -367,7 +369,7 @@ side.addEventListener("click", (e) => {
   side.querySelector(".side-t").setAttribute("aria-expanded", o);
 });
 
-const msg = () => (state.error ? `<p class="msg" role="alert">${t("e_" + state.error)}</p>` : "");
+const msg = () => (state.error ? `<p class="msg" role="alert">${t("e_" + state.error)}${state.error === "generic" && window.__lastErr ? ` <small style="opacity:.7">(${esc(String(window.__lastErr))})</small>` : ""}</p>` : "");
 const simple = (title, text, act, label) => `<h1>${t(title)}</h1>${text ? `<p class="sub">${t(text)}</p>` : ""}${act ? `<button type="button" class="go" data-act="${act}">${t(label)}</button>` : ""}`;
 
 function render() {
@@ -713,14 +715,15 @@ async function reserve() {
   try {
     const c = comp(), res = await api.reserve(state.code, c.men, c.women, TS_KEY ? takeCaptcha() : undefined);
     if (!res || !res.ok) {
-      state.error = ["sold_out", "closed", "rate_limited", "too_many_holds", "captcha"].includes(res && res.error) ? res.error : "generic";
+      window.__lastErr = res && res.error;
+      state.error = ["sold_out", "closed", "rate_limited", "too_many_holds", "captcha", "invite", "invite_used"].includes(res && res.error) ? res.error : "generic";
       if (res && res.error === "sold_out") { await loadTypes(); state.code = null; state.division = null; }
     } else {
       state.token = res.token; state.expiresAt = new Date(res.expires_at).getTime(); state.price = res.price_cents;
       state.athletes = blankAthletes(type().team_size);
       state.buyer = {}; state.bad = []; resetSign(); saveToken(res.token); state.step = "details"; startTimer();
     }
-  } catch (e) { console.error(e); state.error = "generic"; }
+  } catch (e) { console.error(e); window.__lastErr = "net:" + (e && e.message); state.error = "generic"; }
   state.busy = false; render(); scrollTo(0, 0);
 }
 
@@ -739,8 +742,8 @@ async function submitDetails() {
     const res = await api.save(state.token, buyer, athletes);
     if (res && res.ok) state.step = "payment";
     else if (res && res.error === "expired") { state.busy = false; return expire(); }
-    else state.error = res && res.error === "invalid_team_name" ? "team_name" : ["duplicate_email", "gender_mismatch", "emergency_same"].includes(res && res.error) ? res.error : "generic";
-  } catch (e) { console.error(e); state.error = "generic"; }
+    else { window.__lastErr = res && res.error; state.error = res && res.error === "invalid_team_name" ? "team_name" : ["duplicate_email", "gender_mismatch", "emergency_same"].includes(res && res.error) ? res.error : "generic"; }
+  } catch (e) { console.error(e); window.__lastErr = "net:" + (e && e.message); state.error = "generic"; }
   state.busy = false; render();
   if (state.step === "payment") { scrollTo(0, 0); startPayment(); }
 }
