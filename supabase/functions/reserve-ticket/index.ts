@@ -14,6 +14,9 @@ const supabase = createClient(
   { auth: { persistSession: false } },
 );
 const TURNSTILE_SECRET = Deno.env.get("TURNSTILE_SECRET_KEY");
+// REQUIRE_INVITE=1 → só reserva quem trouxer um convite (?w=token) válido da waitlist. Desligado por defeito.
+const REQUIRE_INVITE = Deno.env.get("REQUIRE_INVITE") === "1";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -55,12 +58,24 @@ Deno.serve(async (req) => {
   const ip = clientIp(req);
   if (!(await captchaOk(b.captcha, ip))) return json({ ok: false, error: "captcha" });
 
+  const invite = typeof b.invite === "string" && UUID.test(b.invite) ? b.invite : null;
+  if (REQUIRE_INVITE) {
+    if (!invite) return json({ ok: false, error: "invite" });
+    const { data: inv } = await supabase.from("waitlist_invites").select("status").eq("token", invite).maybeSingle();
+    if (!inv) return json({ ok: false, error: "invite" });
+    if (inv.status === "used") return json({ ok: false, error: "invite_used" });
+  }
+
   const { data, error } = await supabase.rpc("reserve_ticket", {
     p_type: b.type, p_men: b.men, p_women: b.women, p_lang: b.lang === "pt" ? "pt" : "en", p_ip: ip,
   });
   if (error) {
     console.error("reserve_ticket", error);
     return json({ ok: false, error: "server" }, 500);
+  }
+  if (invite && data?.ok && data.token) {
+    await supabase.from("registrations").update({ invite_token: invite }).eq("token", data.token);
+    await supabase.from("waitlist_invites").update({ status: "in_progress" }).eq("token", invite).eq("status", "unused");
   }
   return json(data);
 });

@@ -29,6 +29,7 @@ export default async function middleware(req) {
   if (url.hostname === "dash.thechairultra.com") return url.pathname === "/" ? rewrite(url, "/admin.html") : next();
   if (url.hostname !== HOST) return next(); // só protege o domínio da waitlist
   if (url.searchParams.has("invite")) return serve(url); // convites de equipa
+  if (/^[0-9a-f-]{36}$/i.test(url.searchParams.get("w") || "")) return serve(url); // link pessoal da waitlist (validado na reserva)
 
   const secret = process.env.WAITLIST_PASSWORD;
   if (!secret) return page("O registo ainda não está aberto.");

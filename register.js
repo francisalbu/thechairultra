@@ -176,7 +176,7 @@ async function makeApi() {
       const r = await fetch(SUPABASE_URL + "/functions/v1/reserve-ticket", {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
-        body: JSON.stringify({ type: code, men, women, lang, captcha }),
+        body: JSON.stringify({ type: code, men, women, lang, captcha, invite: (() => { try { const w = new URLSearchParams(location.search).get("w"); if (w) sessionStorage.setItem("wl_invite", w); return w || sessionStorage.getItem("wl_invite") || undefined; } catch (_) { return undefined; } })() }),
       });
       return r.json();
     },
