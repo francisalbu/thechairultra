@@ -44,10 +44,14 @@
     .upd { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; }
 
     @media (max-width: 560px) {
-      table, tbody, tr, td { display: block; width: 100% !important; }
+      table, tbody, tr { display: block; width: 100%; }
       thead { display: none; }
-      tr { padding: 14px 0; border-top: 1px solid var(--line); }
-      td { border: 0; padding: 0 0 4px; }
+      table { margin: 14px 0 20px; }
+      tr { margin: 0 0 12px; padding: 4px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(241,240,234,.03); }
+      td { display: flex; justify-content: space-between; gap: 16px; width: 100% !important; border: 0; border-top: 1px solid var(--line); padding: 11px 0; text-align: right; font-size: 14px; }
+      td:first-child { border-top: 0; justify-content: flex-start; text-align: left; font-size: 16px; padding: 12px 0 10px; color: var(--bone); }
+      td:not(:first-child)::before { content: attr(data-label); flex: none; max-width: 52%; text-align: left; color: var(--mute); font-size: 12px; letter-spacing: .04em; }
+      td:not(:first-child) { color: var(--bone); }
     }
       .cred { margin: 6px 0 14px; }
     ol { margin: 0 0 14px 22px; }
@@ -211,5 +215,6 @@
     <p><strong style="color:var(--bone)">10.4</strong> Os casos omissos neste regulamento serão decididos pela direção de prova, de acordo com o espírito das regras originais do formato backyard.</p>
     
   </main>
+<script>document.querySelectorAll("table").forEach(function(t){var h=[].map.call(t.querySelectorAll("thead th"),function(x){return x.textContent});t.querySelectorAll("tbody tr").forEach(function(r){[].forEach.call(r.children,function(c,i){c.setAttribute("data-label",h[i]||"")})})});</script>
 </body>
 </html>
