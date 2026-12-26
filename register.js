@@ -430,6 +430,7 @@ function collect() {
 }
 
 // Portugal: 9 dígitos (2, 3 ou 9 à frente); outros países: 7 a 14 dígitos
+const phoneOut = (cc, num) => "+" + DIAL[cc] + " " + String(num || "").replace(/\D/g, "");
 function phoneOk(cc, num) {
   const d = String(num || "").replace(/[\s.-]/g, "");
   if (!DIAL[cc] || !/^\d+$/.test(d)) return false;
@@ -737,8 +738,8 @@ async function submitDetails() {
   state.busy = true; render();
   try {
     const b = state.buyer;
-    const buyer = { first_name: b.first_name, last_name: b.last_name, email: b.email, phone: "+" + DIAL[b.phone_cc] + " " + b.phone, street: b.street, postal_code: b.postal_code, city: b.city, country: b.country, nif: b.nif || undefined, team_name: type().team_size > 1 ? b.team_name : undefined, privacy: true, terms: true, mates_consent: b.mates_ok === true };
-    const athletes = state.athletes.map((a, i) => i > 0 ? { email: a.email } : ({ first_name: b.first_name, last_name: b.last_name, email: b.email, gender: genderOf(), emergency_name: b.em_name, emergency_phone: b.em_phone, terms: true, waiver_accepted: true, waiver_version: sign.version || waiver().version }));
+    const buyer = { first_name: b.first_name, last_name: b.last_name, email: b.email, phone: phoneOut(b.phone_cc, b.phone), street: b.street, postal_code: b.postal_code, city: b.city, country: b.country, nif: b.nif || undefined, team_name: type().team_size > 1 ? b.team_name : undefined, privacy: true, terms: true, mates_consent: b.mates_ok === true };
+    const athletes = state.athletes.map((a, i) => i > 0 ? { email: a.email } : ({ first_name: b.first_name, last_name: b.last_name, email: b.email, gender: genderOf(), emergency_name: b.em_name, emergency_phone: DIAL[b.em_cc] ? phoneOut(b.em_cc, b.em_num) : b.em_phone, terms: true, waiver_accepted: true, waiver_version: sign.version || waiver().version }));
     const res = await api.save(state.token, buyer, athletes);
     if (res && res.ok) state.step = "payment";
     else if (res && res.error === "expired") { state.busy = false; return expire(); }
@@ -757,7 +758,7 @@ async function submitInvite() {
   state.busy = true; render();
   const b = state.buyer;
   let res = null;
-  try { res = await api.completeInvite(inv.token, { first_name: b.first_name, last_name: b.last_name, gender: genderOf(), emergency_name: b.em_name, emergency_phone: b.em_phone, terms: true, waiver_accepted: true, waiver_version: sign.version || waiver().version }); } catch (e) { console.error(e); }
+  try { res = await api.completeInvite(inv.token, { first_name: b.first_name, last_name: b.last_name, gender: genderOf(), emergency_name: b.em_name, emergency_phone: DIAL[b.em_cc] ? phoneOut(b.em_cc, b.em_num) : b.em_phone, terms: true, waiver_accepted: true, waiver_version: sign.version || waiver().version }); } catch (e) { console.error(e); }
   state.busy = false;
   if (res && res.ok) { state.step = "inviteDone"; render(); scrollTo(0, 0); return; }
   if (res && res.error === "already_done") { state.step = "inviteDone"; return render(); }
