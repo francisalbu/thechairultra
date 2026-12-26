@@ -51,7 +51,7 @@ const S = {
     review: "Read it to the end to be able to accept it.", openDoc: "Read document", docRead: "Document read", again: "Open again", signHere: "Sign here", clear: "Clear",
     submit: "Save athlete", cancel: "Cancel", close: "Close",
     waiver: "Event waiver", scrollEnd: "Scroll to the end of the document to continue.", endReached: "You've reached the end of the document.", toSign: "Continue", docFail: "The document couldn't be loaded. Close this window and try again.",
-    overview: "Purchase overview", total: "Total", subtotal: "Subtotal (excl. VAT)", vat: "VAT ({n}%)", fee: "Administration fee", inclTax: "VAT incl.", secure: "Secure payment by Stripe.", payNow: "Pay {amount}",
+    overview: "Purchase overview", normalPrice: "Regular price", total: "Total", subtotal: "Subtotal (excl. VAT)", vat: "VAT ({n}%)", fee: "Administration fee", inclTax: "VAT incl.", secure: "Secure payment by Stripe.", payNow: "Pay {amount}",
     toPay: "Proceed to payment", change: "Change tickets",
     payT: "Payment", ticket: "Ticket", buyer: "Buyer", athletes: "Athletes",
     payNote: "<b>Preview mode.</b> Nothing is saved and the payment form doesn't load here.",
@@ -100,7 +100,7 @@ const S = {
     review: "Lê até ao fim para o poderes aceitar.", openDoc: "Ler documento", docRead: "Documento lido", again: "Abrir outra vez", signHere: "Assina aqui", clear: "Limpar",
     submit: "Guardar atleta", cancel: "Cancelar", close: "Fechar",
     waiver: "Termo de responsabilidade", scrollEnd: "Percorre o documento até ao fim para continuar.", endReached: "Chegaste ao fim do documento.", toSign: "Continuar", docFail: "Não foi possível carregar o documento. Fecha esta janela e tenta outra vez.",
-    overview: "Resumo da compra", total: "Total", subtotal: "Subtotal (s/ IVA)", vat: "IVA ({n}%)", fee: "Taxa de administração", inclTax: "IVA incl.", secure: "Pagamento seguro por Stripe.", payNow: "Pagar {amount}",
+    overview: "Resumo da compra", normalPrice: "Preço normal", total: "Total", subtotal: "Subtotal (s/ IVA)", vat: "IVA ({n}%)", fee: "Taxa de administração", inclTax: "IVA incl.", secure: "Pagamento seguro por Stripe.", payNow: "Pagar {amount}",
     toPay: "Avançar para pagamento", change: "Mudar bilhetes",
     payT: "Pagamento", ticket: "Bilhete", buyer: "Comprador", athletes: "Atletas",
     payNote: "<b>Modo de pré-visualização.</b> Nada é guardado e o formulário de pagamento não é carregado aqui.",
@@ -169,6 +169,7 @@ async function makeApi() {
     prices: async () => {
       const r = await fetch(SUPABASE_URL + "/functions/v1/ticket-prices", { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } });
       const j = await r.json();
+      window.__disc = j && j.ok && j.discount && j.discount.percent > 0 ? j.discount : null;
       return j && j.ok ? j.prices : null;
     },
     // a reserva passa pela Edge Function reserve-ticket (anti-bot + limites por IP)
@@ -220,6 +221,8 @@ const root = document.getElementById("app"), side = document.getElementById("sid
 const doc = document.getElementById("doc");
 const type = () => state.types.find((x) => x.code === state.code) || null;
 const unitPrice = (totalCents, qty) => Math.round(totalCents / Math.max(1, qty));
+const discPct = () => (window.__disc ? window.__disc.percent : 0);
+const afterDisc = (c) => c - Math.round(c * discPct() / 100);
 // o escalão resulta do género que cada atleta indica nos dados; a reserva só guarda um valor provisório
 const comp = () => ({ men: type().team_size, women: 0 });
 const blankAthletes = (n) => Array.from({ length: n }, () => ({ done: false, first_name: "", last_name: "", email: "", gender: "", emergency_name: "", emergency_phone: "", signature: "" }));
@@ -268,11 +271,12 @@ function viewSelect() {
   const cur = type();
   const cats = state.types.map((x) => {
     const out = x.remaining <= 0;
-    const each = money(unitPrice(x.price_cents, x.team_size));
+    const each = money(unitPrice(afterDisc(x.price_cents), x.team_size));
+    const was = discPct() ? `<s class="was">${money(unitPrice(x.price_cents, x.team_size))}</s>` : "";
     return `<button type="button" class="cat${cur && cur.code === x.code ? " on" : ""}" data-act="type" data-v="${x.code}"${out ? " disabled" : ""}>
-      <span class="cat-n"><i>.</i>${NAMES[x.code] || esc(x.code)}</span>
+      <span class="cat-n"><i>.</i>${NAMES[x.code] || esc(x.code)}${discPct() ? `<em class="eb">Early bird -${discPct()}%</em>` : ""}</span>
       <span class="cat-s">${x.team_size === 1 ? t("one") : t("team", { n: x.team_size })}</span>
-      <span class="cat-p">${out ? t("soldout") : `${each}<small>${t("perAthlete")}</small>`}</span></button>`;
+      <span class="cat-p">${out ? t("soldout") : `${was}${each}<small>${t("perAthlete")}</small>`}</span></button>`;
   }).join("");
   let div = "";
   return `<h1 style="font-size:clamp(26px,3.8vw,38px)">${t("pick")}</h1><p class="sub">${t("pickSub")}</p><div class="cats">${cats}</div>${div}${msg()}
@@ -327,7 +331,7 @@ function viewDetails() {
 function viewPayment() {
   const b = state.buyer;
   const base = state.price || (type()?.price_cents ?? 0);
-  const amount = money(base);
+  const amount = money(afterDisc(base));
   return `<h1>${t("payT")}</h1><dl class="sum">
     <div><dt>${t("buyer")}</dt><dd>${esc(b.first_name)} ${esc(b.last_name)}<br />${esc(b.email)}<br />+${DIAL[b.phone_cc]} ${esc(b.phone)}</dd></div>
     <div><dt>${t("addrL")}</dt><dd>${esc(b.street)}<br />${esc(b.postal_code)} ${esc(b.city)}<br />${esc(region(b.country))}</dd></div>
@@ -340,7 +344,9 @@ function viewPayment() {
 
 function viewSide() {
   const cur = type();
-  const price = state.token ? state.price : cur.price_cents;
+  const full = state.token ? state.price : cur.price_cents;
+  const price = afterDisc(full);
+  const ebRow = discPct() ? `<div class="vat eb-row"><div><span>${t("normalPrice")}</span><s>${money(full)}</s></div><div><span class="eb-t">Early bird -${discPct()}%</span><span class="eb-t">-${money(full - price)}</span></div></div>` : "";
   const fee = feeOf(price);
   const total = price;
   const vat = Math.round((price - fee) * VAT / (100 + VAT)); // IVA só do preço do bilhete
@@ -348,6 +354,7 @@ function viewSide() {
     <h2>${t("overview")}</h2>
     <div class="ev"><b><img src="/media/logo-24.png" alt="thechair.24" /></b><span>${t("when")}</span></div>
     <div class="ev" style="padding-top:0"><b>.${NAMES[cur.code]}</b></div>
+    ${ebRow}
     <div class="vat"><div><span>${t("subtotal")} · ${t("ticketsLine", { n: cur.team_size })}</span><span>${money(price - fee - vat)}</span></div><div><span>${t("vat", { n: VAT })}</span><span>${money(vat)}</span></div></div>
     <div class="fee"><span>${t("fee")}</span><span>${money(fee)}</span></div>
     <div class="ln tot"><span>${t("total")}<small>${t("inclTax")}</small></span><b>${money(total)}</b></div>

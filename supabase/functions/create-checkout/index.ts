@@ -84,6 +84,18 @@ Deno.serve(async (req) => {
     }
     const item: Stripe.Checkout.SessionCreateParams.LineItem = { price: price.id, quantity: 1, tax_rates };
 
+    // Early bird: cupão em % sobre o total, só se ainda for válido no Stripe.
+    let coupon: string | undefined;
+    let expected = price.unit_amount;
+    const cid = Deno.env.get("REG_COUPON");
+    if (cid && price.unit_amount != null) {
+      const c = await stripe.coupons.retrieve(cid).catch(() => null);
+      if (c?.valid && c.percent_off) {
+        coupon = c.id;
+        expected = price.unit_amount - Math.round(price.unit_amount * c.percent_off / 100);
+      }
+    }
+
     // O preço do Stripe já é o final (preço c/ IVA + 3% de taxa de administração): não se soma nada.
 
     const origin = req.headers.get("origin") ?? "";
@@ -93,6 +105,7 @@ Deno.serve(async (req) => {
       ui_mode: "elements",
       mode: "payment",
       line_items: [item],
+      ...(coupon ? { discounts: [{ coupon }] } : {}),
       automatic_tax: { enabled: false }, // o IVA vem só da taxa fixa REG_TAX_RATE (incluída no preço)
       customer_email: reg.email,
       client_reference_id: reg.id,
@@ -104,8 +117,8 @@ Deno.serve(async (req) => {
     });
 
     // Segurança: o total cobrado tem de ser exatamente o preço (IVA e taxa já incluídos). Se não for, não deixa pagar.
-    if (price.unit_amount != null && session.amount_total !== price.unit_amount) {
-      console.error("total diferente do preço", { total: session.amount_total, price: price.unit_amount });
+    if (expected != null && Math.abs((session.amount_total ?? 0) - expected) > 1) {
+      console.error("total diferente do esperado", { total: session.amount_total, expected, price: price.unit_amount });
       await stripe.checkout.sessions.expire(session.id).catch(() => {});
       return json({ ok: false, error: "config" }, 500);
     }

@@ -44,7 +44,15 @@ Deno.serve(async (req) => {
       const { error } = await supabase.from("ticket_types").update({ price_cents: p.unit_amount }).eq("code", code);
       if (error) console.error("sync price", code, error);
     }
-    return json({ ok: true, prices });
+    let discount: { percent: number; name: string } | null = null;
+    const cid = Deno.env.get("REG_COUPON");
+    if (cid) {
+      try {
+        const c = await stripe.coupons.retrieve(cid);
+        if (c.valid && c.percent_off) discount = { percent: c.percent_off, name: c.name ?? "Early bird" };
+      } catch (e) { console.error("coupon", e); }
+    }
+    return json({ ok: true, prices, discount });
   } catch (e) {
     console.error("ticket-prices", e);
     return json({ ok: false, error: "stripe" }, 502);

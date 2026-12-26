@@ -78,6 +78,11 @@
     .cat-s { grid-column: 1; font-size: 13px; color: var(--mute); }
     .cat-p { grid-column: 2; grid-row: 1 / span 2; font-weight: 800; font-size: 22px; text-align: right; }
     .cat-p small { display: block; font-weight: 400; font-size: 12px; color: var(--mute); margin-top: 2px; }
+    .cat-p .was { display: block; font-weight: 400; font-size: 13px; color: var(--mute); text-decoration: line-through; }
+    .cat-p:has(.was) { color: var(--volt); font-size: 26px; }
+    .eb { display: inline-block; margin-left: 10px; padding: 3px 9px; border-radius: 999px; background: var(--volt); color: #000; font-style: normal; font-weight: 800; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; }
+    .eb-row s { color: var(--mute); }
+    .eb-t { color: var(--volt); font-weight: 700; }
     .incl-n { margin: 12px 0 0; font-size: 13px; color: var(--mute); }
     .incl-n .tip:hover::after, .incl-n .tip:focus::after { right: auto; left: -4px; }
     .tip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; margin-left: 4px; border: 1px solid #ffd84a; border-radius: 50%; color: #ffd84a; font: italic 700 10px/1 serif; cursor: help; vertical-align: middle; }
