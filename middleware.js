@@ -28,6 +28,7 @@ export default async function middleware(req) {
   const url = new URL(req.url);
   if (url.hostname === "dash.thechairultra.com") return url.pathname === "/" ? rewrite(url, "/admin.html") : next();
   if (url.hostname !== HOST) return next(); // só protege o domínio da waitlist
+  if (process.env.WAITLIST_GATE !== "1") return serve(url); // registo aberto a todos (WAITLIST_GATE=1 na Vercel volta a pedir palavra-passe)
   if (url.searchParams.has("invite")) return serve(url); // convites de equipa
   if (/^[0-9a-f-]{36}$/i.test(url.searchParams.get("w") || "")) return serve(url); // link pessoal da waitlist (validado na reserva)
 

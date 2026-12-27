@@ -9,6 +9,8 @@
     "Partners": "Parceiros",
     "Concept": "Conceito",
     "Join the waitlist": "Junta-te à waitlist",
+    "Buy ticket": "Comprar bilhete",
+    "Buy ticket for": "Comprar bilhete",
     "Coming soon": "Brevemente",
     "Know more": "Saber mais",
     "April 10<span class=\"ord\">th</span> 2027": "10 abril 2027",

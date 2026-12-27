@@ -225,6 +225,17 @@ const type = () => state.types.find((x) => x.code === state.code) || null;
 const unitPrice = (totalCents, qty) => Math.round(totalCents / Math.max(1, qty));
 const discPct = () => (window.__disc ? window.__disc.percent : 0);
 const afterDisc = (c) => c - Math.round(c * discPct() / 100);
+// ---------- PostHog: todos os passos do funil (eventos reg_*) ----------
+const SRC = (() => { try { const s = qs.get("src"); if (s) sessionStorage.setItem("reg_src", s); return sessionStorage.getItem("reg_src") || document.referrer && new URL(document.referrer).hostname || "direct"; } catch { return "direct"; } })();
+const track = (name, extra = {}) => {
+  try {
+    const ty = state.code ? state.types.find((x) => x.code === state.code) : null;
+    const price = state.token && state.price ? state.price : ty ? ty.price_cents : undefined;
+    const base = { ticket: state.code || undefined, team_size: ty ? ty.team_size : undefined, price_cents: price, final_cents: price ? afterDisc(price) : undefined, discount_pct: discPct() || undefined, lang, src: SRC, with_invite: !!(qs.get("w") || sessionStorage.getItem("wl_invite")), reg_step: state.step };
+    if (window.phTrack) window.phTrack(name, { ...base, ...extra });
+  } catch {}
+};
+let lastStep = null;
 // o escalão resulta do género que cada atleta indica nos dados; a reserva só guarda um valor provisório
 const comp = () => ({ men: type().team_size, women: 0 });
 const blankAthletes = (n) => Array.from({ length: n }, () => ({ done: false, first_name: "", last_name: "", email: "", gender: "", emergency_name: "", emergency_phone: "", signature: "" }));
@@ -373,6 +384,10 @@ const msg = () => (state.error ? `<p class="msg" role="alert">${t("e_" + state.e
 const simple = (title, text, act, label) => `<h1>${t(title)}</h1>${text ? `<p class="sub">${t(text)}</p>` : ""}${act ? `<button type="button" class="go" data-act="${act}">${t(label)}</button>` : ""}`;
 
 function render() {
+  if (state.step !== lastStep && state.step !== "loading") {
+    lastStep = state.step;
+    track("reg_step_" + state.step, state.step === "done" ? { value: (state.price ? afterDisc(state.price) : 0) / 100, currency: "EUR" } : {});
+  }
   document.documentElement.lang = lang;
   document.getElementById("when").textContent = t("when");
   document.getElementById("timer-l").textContent = t("remaining");
@@ -553,7 +568,7 @@ async function openDoc() {
   }
 }
 doc.addEventListener("click", (e) => {
-  if (e.target.closest("#doc-ok")) { if (!sign.read) { sign.read = true; sign.version = waiver().version; doc.close(); paintDocbox(); document.getElementById("docbox")?.classList.remove("bad"); } else doc.close(); }
+  if (e.target.closest("#doc-ok")) { if (!sign.read) { sign.read = true; track("reg_waiver_read"); sign.version = waiver().version; doc.close(); paintDocbox(); document.getElementById("docbox")?.classList.remove("bad"); } else doc.close(); }
   else if (e.target.closest("[data-close]")) doc.close();
 });
 
@@ -611,8 +626,9 @@ async function startPayment() {
     if (res && res.error === "already_paid") return finish();
     if (res && res.error === "processing") return confirmPayment();
     if (!res || !res.ok) throw new Error((res && res.error) || "checkout");
+    track("reg_checkout_created");
     pay = res; render();
-  } catch (e) { console.error(e); if (state.step === "payment") { state.error = "pay"; render(); } }
+  } catch (e) { console.error(e); track("reg_checkout_failed", { error: String((e && e.message) || e).slice(0, 80) }); if (state.step === "payment") { state.error = "pay"; render(); } }
 }
 
 // só pode existir um formulário da Stripe de cada vez: as montagens fazem fila
@@ -649,7 +665,8 @@ function queueMount() {
     paymentEl = el;
     box.replaceChildren();
     el.mount("#checkout");
-  }).catch((e) => { console.error(e); if (state.step === "payment") { pay = null; state.error = "pay"; render(); } });
+    track("reg_payment_form_loaded");
+  }).catch((e) => { console.error(e); track("reg_payment_form_failed", { error: String((e && e.message) || e).slice(0, 80) }); if (state.step === "payment") { pay = null; state.error = "pay"; render(); } });
 }
 
 function showPayError(text) {
@@ -665,16 +682,18 @@ function showPayError(text) {
 async function submitPayment() {
   if (!checkoutActions || payBusy || state.step !== "payment") return;
   payBusy = true;
+  track("reg_pay_clicked");
   document.getElementById("pay-err")?.remove();
   const btn = document.querySelector('[data-act="pay-now"]');
   if (btn) btn.disabled = true;
   try {
     // o return_url já foi definido ao criar a sessão (create-checkout)
     const result = await checkoutActions.confirm({ redirect: "if_required" });
-    if (result?.type === "error") { showPayError(result?.error?.message); return; }
+    if (result?.type === "error") { track("reg_pay_error", { error: String(result?.error?.code || result?.error?.type || "error"), message: String(result?.error?.message || "").slice(0, 120) }); showPayError(result?.error?.message); return; }
+    track("reg_pay_submitted");
     await confirmPayment();
   } catch (e) {
-    console.error(e);
+    console.error(e); track("reg_pay_error", { error: "exception", message: String((e && e.message) || e).slice(0, 120) });
     showPayError(e && e.message);
   } finally {
     payBusy = false;
@@ -713,18 +732,21 @@ async function loadTypes() {
 
 async function reserve() {
   state.busy = true; state.error = null; render();
+  track("reg_reserve_clicked");
   try {
     const c = comp(), res = await api.reserve(state.code, c.men, c.women, TS_KEY ? takeCaptcha() : undefined);
     if (!res || !res.ok) {
       window.__lastErr = res && res.error;
       state.error = ["sold_out", "closed", "rate_limited", "too_many_holds", "captcha", "invite", "invite_used"].includes(res && res.error) ? res.error : "generic";
+      track("reg_reserve_failed", { error: (res && res.error) || "unknown" });
       if (res && res.error === "sold_out") { await loadTypes(); state.code = null; state.division = null; }
     } else {
+      track("reg_reserved", { ticket: state.code });
       state.token = res.token; state.expiresAt = new Date(res.expires_at).getTime(); state.price = res.price_cents;
       state.athletes = blankAthletes(type().team_size);
       state.buyer = {}; state.bad = []; resetSign(); saveToken(res.token); state.step = "details"; startTimer();
     }
-  } catch (e) { console.error(e); window.__lastErr = "net:" + (e && e.message); state.error = "generic"; }
+  } catch (e) { console.error(e); window.__lastErr = "net:" + (e && e.message); state.error = "generic"; track("reg_reserve_failed", { error: "network" }); }
   state.busy = false; render(); scrollTo(0, 0);
 }
 
@@ -733,17 +755,18 @@ async function submitDetails() {
   const isTeam = type().team_size > 1, onTeam = state.step === "team";
   const [bad, err] = validate(isTeam ? (onTeam ? "team" : "details") : "all");
   state.bad = bad; state.error = err;
-  if (err) { render(); const el = root.querySelector(".bad"); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
-  if (isTeam && !onTeam) { state.step = "team"; render(); scrollTo(0, 0); return; }
+  if (err) { track("reg_validation_error", { error: err, fields: bad.join(",") }); render(); const el = root.querySelector(".bad"); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+  if (isTeam && !onTeam) { track("reg_details_submitted"); state.step = "team"; render(); scrollTo(0, 0); return; }
+  track(onTeam ? "reg_team_submitted" : "reg_details_submitted");
   state.busy = true; render();
   try {
     const b = state.buyer;
     const buyer = { first_name: b.first_name, last_name: b.last_name, email: b.email, phone: phoneOut(b.phone_cc, b.phone), street: b.street, postal_code: b.postal_code, city: b.city, country: b.country, nif: b.nif || undefined, team_name: type().team_size > 1 ? b.team_name : undefined, privacy: true, terms: true, mates_consent: b.mates_ok === true };
     const athletes = state.athletes.map((a, i) => i > 0 ? { email: a.email } : ({ first_name: b.first_name, last_name: b.last_name, email: b.email, gender: genderOf(), emergency_name: b.em_name, emergency_phone: DIAL[b.em_cc] ? phoneOut(b.em_cc, b.em_num) : b.em_phone, terms: true, waiver_accepted: true, waiver_version: sign.version || waiver().version }));
     const res = await api.save(state.token, buyer, athletes);
-    if (res && res.ok) state.step = "payment";
+    if (res && res.ok) { track("reg_details_saved"); state.step = "payment"; }
     else if (res && res.error === "expired") { state.busy = false; return expire(); }
-    else { window.__lastErr = res && res.error; state.error = res && res.error === "invalid_team_name" ? "team_name" : ["duplicate_email", "gender_mismatch", "emergency_same"].includes(res && res.error) ? res.error : "generic"; }
+    else { track("reg_details_save_failed", { error: (res && res.error) || "unknown" }); window.__lastErr = res && res.error; state.error = res && res.error === "invalid_team_name" ? "team_name" : ["duplicate_email", "gender_mismatch", "emergency_same"].includes(res && res.error) ? res.error : "generic"; }
   } catch (e) { console.error(e); window.__lastErr = "net:" + (e && e.message); state.error = "generic"; }
   state.busy = false; render();
   if (state.step === "payment") { scrollTo(0, 0); startPayment(); }
@@ -774,10 +797,12 @@ async function backToSelect() {
 }
 
 root.addEventListener("click", (e) => {
-  if (e.target.closest("[data-open-doc]")) return openDoc();
+  if (e.target.closest("[data-open-doc]")) { track("reg_waiver_opened"); return openDoc(); }
   const b = e.target.closest("[data-act]");
   if (!b || b.disabled) return;
   const act = b.dataset.act, v = b.dataset.v;
+  if (act === "type") { state.code = v; track("reg_ticket_selected", { ticket: v }); }
+  if (act === "change" || act === "edit" || act === "toDetails" || act === "retry-pay") track("reg_" + act.replace("-", "_"));
   if (act === "type") { state.code = v; state.division = null; state.women = Math.max(1, Math.floor(type().team_size / 2)); state.error = null; render(); }
   else if (act === "division") { state.division = v; render(); }
   else if (act === "women") { state.women = Math.min(type().team_size - 1, Math.max(1, state.women + Number(v))); render(); }
@@ -807,7 +832,7 @@ root.addEventListener("input", (e) => {
 });
 document.getElementById("lang").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  collect(); lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch {} render();
+  collect(); track("reg_lang_changed", { to: b.dataset.lang }); lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch {} render();
 });
 
 // ---------- Arranque ----------
